@@ -1,0 +1,181 @@
+"""
+Sartaroshxona Bot — Uzbek Messages
+All user-facing text in O'zbek tili
+"""
+
+# ===== GENERAL =====
+
+WELCOME = """
+💈 *Sartaroshxonaga xush kelibsiz!*
+
+Men sizga soch olish vaqtini band qilishda yordam beraman.
+
+Boshlash uchun /start buyrug'ini yuboring.
+"""
+
+MAIN_MENU = """
+💈 *Asosiy menyu*
+
+Quyidagi tugmalardan birini tanlang:
+"""
+
+HELP = """
+💈 *Yordam*
+
+*Buyruqlar:*
+/start - Boshlash
+/book - Vaqt band qilish
+/mybookings - Mening bandlarim
+/cancel - Bandni bekor qilish
+/help - Yordam
+
+*Savol bo'lsa:* Sartaroshga murojaat qiling.
+"""
+
+# ===== REGISTRATION =====
+
+REGISTER_START = "📝 *Ro'yxatdan o'tish*\n\nIsmingizni kiriting:"
+
+REGISTER_PHONE = "📱 Telefon raqamingizni kiriting (ixtiyoriy):\n\nMasalan: +998901234567\n\n/skip - O'tkazib yuborish"
+
+REGISTER_SUCCESS = "✅ *Ro'yxatdan o'tdingiz!*\n\nEndi siz vaqt band qila olasiz."
+
+REGISTER_EXISTS = "ℹ️ Siz allaqachon ro'yxatdan o'tgansiz."
+
+# ===== BOOKING =====
+
+BOOKING_SELECT_DATE = "📅 *Kunni tanlang:*"
+
+BOOKING_SELECT_TIME = "🕐 *Vaqtni tanlang:*\n\n{date} kuni bo'sh vaqtlar:"
+
+BOOKING_NO_SLOTS = "😔 Bu kunda bo'sh vaqt yo'q.\n\nBoshqa kunni tanlang."
+
+BOOKING_CONFIRM = """
+✅ *Band qilindi!*
+
+📅 Sana: {date}
+🕐 Vaqt: {time}
+💈 Xizmat: Soch olish
+
+Eslatma: 1 soat oldin sizga xabar yuboriladi.
+"""
+
+BOOKING_FAILED = "❌ Band qilishda xatolik. Iltimos, qaytadan urinib ko'ring."
+
+BOOKING_SLOT_TAKEN = "❌ Bu vaqt allaqachon band qilingan. Boshqa vaqtni tanlang."
+
+# ===== MY BOOKINGS =====
+
+MY_BOOKINGS_HEADER = "📋 *Mening bandlarim:*\n"
+
+MY_BOOKINGS_EMPTY = "📭 Sizda hozircha band yo'q.\n\nVaqt band qilish: /book"
+
+MY_BOOKINGS_ITEM = """
+{num}. 📅 {date} | 🕐 {time}
+   💈 {service}
+   🆔 Band ID: {id}
+"""
+
+# ===== CANCEL =====
+
+CANCEL_SELECT = "❌ *Bekor qilish*\n\nQaysi bandni bekor qilmoqchisiz?\n\nBand ID sini kiriting:"
+
+CANCEL_SUCCESS = "✅ Band #{id} bekor qilindi."
+
+CANCEL_FAILED = "❌ Bandni bekor qilishda xatolik."
+
+CANCEL_NOT_FOUND = "❌ Bu ID bilan band topilmadi."
+
+# ===== REMINDERS =====
+
+REMINDER = """
+⏰ *Eslatma!*
+
+Sizning sartaroshxonaga tashrifingiz 1 soatdan keyin:
+
+📅 Sana: {date}
+🕐 Vaqt: {time}
+
+O'z vaqtida keling! 💈
+"""
+
+# ===== ADMIN =====
+
+ADMIN_WELCOME = """
+👨‍💼 *Admin panel*
+
+Siz admin sifatida kirdingiz.
+"""
+
+ADMIN_MENU = """
+👨‍💼 *Admin menyu*
+
+Quyidagi tugmalardan birini tanlang:
+"""
+
+ADMIN_TODAY_HEADER = "📊 *Bugungi bandlar ({date}):*\n"
+
+ADMIN_TODAY_EMPTY = "📭 Bugun uchun band yo'q."
+
+ADMIN_TODAY_ITEM = """
+{num}. 🕐 {time} — {client_name}
+   📱 {phone}
+   🆔 ID: {id}
+"""
+
+ADMIN_EARNINGS = """
+💰 *Moliyaviy hisobot*
+
+📅 Davr: Oxirgi {days} kun
+💵 Jami daromad: {total:,} so'm
+📝 Bajarilgan xizmatlar: {count} ta
+📈 Kunlik o'rtacha: {avg:,} so'm
+"""
+
+ADMIN_SCHEDULE_SET = "✅ Jadval saqlandi:\n{day}: {start} - {end}"
+
+ADMIN_SCHEDULE_PROMPT = """
+📆 *Ish jadvalini sozlash*
+
+Kunni tanlang:
+"""
+
+ADMIN_SET_TIME = """
+🕐 {day} uchun ish vaqtini kiriting:
+
+Format: 09:00-18:00
+"""
+
+# ===== BUTTONS =====
+
+BTN_BOOK = "📅 Vaqt band qilish"
+BTN_MY_BOOKINGS = "📋 Mening bandlarim"
+BTN_CANCEL = "❌ Bekor qilish"
+BTN_HELP = "❓ Yordam"
+
+BTN_ADMIN_TODAY = "📊 Bugungi bandlar"
+BTN_ADMIN_SCHEDULE = "📆 Jadval"
+BTN_ADMIN_EARNINGS = "💰 Daromad"
+BTN_ADMIN_CANCEL = "❌ Band bekor qilish"
+
+BTN_BACK = "⬅️ Orqaga"
+BTN_CONFIRM = "✅ Tasdiqlash"
+BTN_SKIP = "⏭️ O'tkazish"
+
+# ===== DAYS OF WEEK =====
+
+DAYS = {
+    0: "Dushanba",
+    1: "Seshanba", 
+    2: "Chorshanba",
+    3: "Payshanba",
+    4: "Juma",
+    5: "Shanba",
+    6: "Yakshanba"
+}
+
+# ===== ERRORS =====
+
+ERROR_GENERIC = "❌ Xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
+ERROR_NOT_REGISTERED = "❌ Avval ro'yxatdan o'ting: /start"
+ERROR_ADMIN_ONLY = "❌ Bu buyruq faqat admin uchun."
