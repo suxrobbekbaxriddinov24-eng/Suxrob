@@ -197,6 +197,7 @@ BTN_HELP = "❓ Yordam"
 BTN_ADMIN_TODAY = "📊 Bugungi bandlar"
 BTN_ADMIN_SCHEDULE = "📆 Jadval"
 BTN_ADMIN_EARNINGS = "💰 Daromad"
+BTN_ADMIN_LOCATION = "📍 Lokatsiya"
 BTN_ADMIN_CANCEL = "❌ Band bekor qilish"
 
 BTN_BACK = "⬅️ Orqaga"
@@ -293,6 +294,36 @@ BTN_CONTACT = "📞 Bog'lanish"
 BTN_CONTACT_RU = "📞 Связаться"
 BTN_CASHBACK = "💰 Keshbek"
 BTN_CASHBACK_RU = "💰 Кешбэк"
+BTN_LOCATION = "📍 Manzil"
+BTN_LOCATION_RU = "📍 Локация"
+
+# Location messages
+LOCATION_INFO = """
+📍 *Sartaroshxona manzili*
+
+{address}
+
+_Quyidagi xaritadan ko'ring 👇_
+"""
+
+LOCATION_INFO_RU = """
+📍 *Адрес барбершопа*
+
+{address}
+
+_Смотрите на карте ниже 👇_
+"""
+
+ADMIN_SET_LOCATION = """
+📍 *Lokatsiyani o'rnatish*
+
+Telegram orqali lokatsiyangizni yuboring:
+1. 📎 Biriktirish tugmasini bosing
+2. 📍 Lokatsiya ni tanlang
+3. Xaritadan joyni tanlang va yuboring
+"""
+
+ADMIN_LOCATION_SAVED = "✅ Lokatsiya saqlandi!"
 
 # ===== ERRORS =====
 

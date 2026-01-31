@@ -99,6 +99,17 @@ def init_database():
         )
     """)
     
+    # Location table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS location (
+            id INTEGER PRIMARY KEY,
+            latitude REAL,
+            longitude REAL,
+            address TEXT,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    
     conn.commit()
     conn.close()
 
@@ -553,6 +564,44 @@ def get_daily_earnings(date: str = None) -> int:
     conn.close()
     
     return row["total"] or 0
+
+
+# ===== LOCATION FUNCTIONS =====
+
+def set_location(latitude: float, longitude: float, address: str = None):
+    """Save barbershop location."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    # Delete old location
+    cursor.execute("DELETE FROM location")
+    
+    # Insert new location
+    cursor.execute(
+        "INSERT INTO location (id, latitude, longitude, address) VALUES (1, ?, ?, ?)",
+        (latitude, longitude, address)
+    )
+    
+    conn.commit()
+    conn.close()
+
+
+def get_location() -> Optional[Dict[str, Any]]:
+    """Get barbershop location."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT latitude, longitude, address FROM location WHERE id = 1")
+    row = cursor.fetchone()
+    conn.close()
+    
+    if row:
+        return {
+            "latitude": row["latitude"],
+            "longitude": row["longitude"],
+            "address": row["address"]
+        }
+    return None
 
 
 # Initialize on import

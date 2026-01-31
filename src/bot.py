@@ -36,8 +36,8 @@ def get_main_keyboard(is_admin: bool = False):
     """Get main menu keyboard."""
     keyboard = [
         [msg.BTN_BOOK, msg.BTN_MY_BOOKINGS],
-        [msg.BTN_CASHBACK, msg.BTN_CONTACT],
-        [msg.BTN_CANCEL, msg.BTN_HELP]
+        [msg.BTN_CASHBACK, msg.BTN_LOCATION],
+        [msg.BTN_CONTACT, msg.BTN_HELP]
     ]
     
     if is_admin:
@@ -50,8 +50,8 @@ def get_admin_keyboard():
     """Get admin menu keyboard."""
     keyboard = [
         [msg.BTN_ADMIN_TODAY, msg.BTN_ADMIN_EARNINGS],
-        [msg.BTN_ADMIN_SCHEDULE, msg.BTN_ADMIN_CANCEL],
-        [msg.BTN_BACK]
+        [msg.BTN_ADMIN_SCHEDULE, msg.BTN_ADMIN_LOCATION],
+        [msg.BTN_ADMIN_CANCEL, msg.BTN_BACK]
     ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
@@ -367,6 +367,52 @@ async def contact(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
+async def location(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Send barbershop location."""
+    loc = db.get_location()
+    
+    if not loc:
+        barber_address = os.getenv("BARBER_ADDRESS", "Manzil ko'rsatilmagan")
+        await update.message.reply_text(
+            msg.LOCATION_INFO.format(address=barber_address),
+            parse_mode='Markdown'
+        )
+        return
+    
+    # Send address text
+    address = loc.get('address') or os.getenv("BARBER_ADDRESS", "")
+    if address:
+        await update.message.reply_text(
+            msg.LOCATION_INFO.format(address=address),
+            parse_mode='Markdown'
+        )
+    
+    # Send actual location
+    await update.message.reply_location(
+        latitude=loc['latitude'],
+        longitude=loc['longitude']
+    )
+
+
+async def admin_set_location(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle location setting by admin."""
+    user = update.effective_user
+    
+    if not db.is_admin(user.id):
+        return
+    
+    if update.message.location:
+        # Save location
+        db.set_location(
+            latitude=update.message.location.latitude,
+            longitude=update.message.location.longitude,
+            address=os.getenv("BARBER_ADDRESS", "")
+        )
+        await update.message.reply_text(msg.ADMIN_LOCATION_SAVED)
+    else:
+        await update.message.reply_text(msg.ADMIN_SET_LOCATION, parse_mode='Markdown')
+
+
 # ===== ADMIN HANDLERS =====
 
 async def admin_panel(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -456,12 +502,16 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await cashback(update, context)
     elif text == msg.BTN_CONTACT:
         await contact(update, context)
+    elif text == msg.BTN_LOCATION:
+        await location(update, context)
     elif text == "👨‍💼 Admin panel":
         await admin_panel(update, context)
     elif text == msg.BTN_ADMIN_TODAY:
         await admin_today(update, context)
     elif text == msg.BTN_ADMIN_EARNINGS:
         await admin_earnings(update, context)
+    elif text == msg.BTN_ADMIN_LOCATION:
+        await admin_set_location(update, context)
     elif text == msg.BTN_BACK:
         is_admin = db.is_admin(user.id)
         await update.message.reply_text(
@@ -570,6 +620,9 @@ def main():
     app.add_handler(CallbackQueryHandler(book_date_callback, pattern="^date_|^back$"))
     app.add_handler(CallbackQueryHandler(book_time_callback, pattern="^time_|^back_to_date$"))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    
+    # Add location handler for admin
+    app.add_handler(MessageHandler(filters.LOCATION, admin_set_location))
     
     # Add reminder job (check every minute)
     app.job_queue.run_repeating(send_reminders, interval=60, first=10)
