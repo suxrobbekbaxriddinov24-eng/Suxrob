@@ -36,6 +36,7 @@ def get_main_keyboard(is_admin: bool = False):
     """Get main menu keyboard."""
     keyboard = [
         [msg.BTN_BOOK, msg.BTN_MY_BOOKINGS],
+        [msg.BTN_CASHBACK, msg.BTN_CONTACT],
         [msg.BTN_CANCEL, msg.BTN_HELP]
     ]
     
@@ -327,6 +328,45 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(msg.HELP, parse_mode='Markdown')
 
 
+async def cashback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Show cashback balance."""
+    user = update.effective_user
+    client = db.get_client(user.id)
+    
+    if not client:
+        await update.message.reply_text(msg.ERROR_NOT_REGISTERED)
+        return
+    
+    stats = db.get_client_stats(client['id'])
+    
+    await update.message.reply_text(
+        msg.CASHBACK_BALANCE.format(
+            balance=stats['cashback_balance'],
+            total=stats['total_spent'],
+            visits=stats['visit_count']
+        ),
+        parse_mode='Markdown'
+    )
+
+
+async def contact(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Show barber contact info."""
+    # Get barber info from settings or hardcode
+    # TODO: Make this configurable via admin panel
+    barber_name = os.getenv("BARBER_NAME", "Sartarosh")
+    barber_phone = os.getenv("BARBER_PHONE", "+998901234567")
+    barber_address = os.getenv("BARBER_ADDRESS", "Manzil ko'rsatilmagan")
+    
+    await update.message.reply_text(
+        msg.BARBER_CONTACT.format(
+            name=barber_name,
+            phone=barber_phone,
+            address=barber_address
+        ),
+        parse_mode='Markdown'
+    )
+
+
 # ===== ADMIN HANDLERS =====
 
 async def admin_panel(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -412,6 +452,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return await cancel(update, context)
     elif text == msg.BTN_HELP:
         await help_command(update, context)
+    elif text == msg.BTN_CASHBACK:
+        await cashback(update, context)
+    elif text == msg.BTN_CONTACT:
+        await contact(update, context)
     elif text == "👨‍💼 Admin panel":
         await admin_panel(update, context)
     elif text == msg.BTN_ADMIN_TODAY:

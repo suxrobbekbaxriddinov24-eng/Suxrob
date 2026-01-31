@@ -32,6 +32,9 @@ def init_database():
             name TEXT NOT NULL,
             phone TEXT,
             language TEXT DEFAULT 'uz',
+            cashback_balance INTEGER DEFAULT 0,
+            total_spent INTEGER DEFAULT 0,
+            visit_count INTEGER DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             is_blocked INTEGER DEFAULT 0
         )
@@ -418,6 +421,95 @@ def mark_reminder_sent(booking_id: int, reminder_type: int = 1):
     
     conn.commit()
     conn.close()
+
+
+# ===== CASHBACK FUNCTIONS =====
+
+def get_cashback_balance(client_id: int) -> int:
+    """Get client's cashback balance."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT cashback_balance FROM clients WHERE id = ?", (client_id,))
+    row = cursor.fetchone()
+    conn.close()
+    
+    return row["cashback_balance"] if row else 0
+
+
+def add_cashback(client_id: int, amount: int, cashback_percent: int = 10) -> Dict[str, Any]:
+    """Add cashback after payment. Returns cashback earned."""
+    cashback_earned = int(amount * cashback_percent / 100)
+    
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        """UPDATE clients 
+           SET cashback_balance = cashback_balance + ?,
+               total_spent = total_spent + ?,
+               visit_count = visit_count + 1
+           WHERE id = ?""",
+        (cashback_earned, amount, client_id)
+    )
+    
+    conn.commit()
+    conn.close()
+    
+    return {
+        "cashback_earned": cashback_earned,
+        "percent": cashback_percent
+    }
+
+
+def use_cashback(client_id: int, amount: int) -> Dict[str, Any]:
+    """Use cashback for payment. Returns amount used."""
+    balance = get_cashback_balance(client_id)
+    
+    # Can't use more than balance or more than payment amount
+    use_amount = min(balance, amount)
+    
+    if use_amount <= 0:
+        return {"used": 0, "remaining_balance": balance}
+    
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        "UPDATE clients SET cashback_balance = cashback_balance - ? WHERE id = ?",
+        (use_amount, client_id)
+    )
+    
+    conn.commit()
+    conn.close()
+    
+    return {
+        "used": use_amount,
+        "remaining_balance": balance - use_amount,
+        "discount_percent": int(use_amount / amount * 100) if amount > 0 else 0
+    }
+
+
+def get_client_stats(client_id: int) -> Dict[str, Any]:
+    """Get client statistics."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        """SELECT cashback_balance, total_spent, visit_count 
+           FROM clients WHERE id = ?""",
+        (client_id,)
+    )
+    row = cursor.fetchone()
+    conn.close()
+    
+    if row:
+        return {
+            "cashback_balance": row["cashback_balance"],
+            "total_spent": row["total_spent"],
+            "visit_count": row["visit_count"]
+        }
+    return {"cashback_balance": 0, "total_spent": 0, "visit_count": 0}
 
 
 # ===== FINANCIAL FUNCTIONS =====

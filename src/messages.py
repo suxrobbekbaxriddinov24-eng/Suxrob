@@ -215,6 +215,85 @@ DAYS = {
     6: "Yakshanba"
 }
 
+# ===== CASHBACK =====
+
+CASHBACK_BALANCE = """
+💰 *Sizning keshbek hisobingiz*
+
+💵 Balans: {balance:,} so'm
+📊 Jami xarajat: {total:,} so'm
+🔢 Tashriflar soni: {visits} ta
+
+_Har bir tashrifda 10% keshbek olasiz!_
+"""
+
+CASHBACK_BALANCE_RU = """
+💰 *Ваш кешбэк баланс*
+
+💵 Баланс: {balance:,} сум
+📊 Всего потрачено: {total:,} сум
+🔢 Количество визитов: {visits}
+
+_Получайте 10% кешбэк с каждого визита!_
+"""
+
+CASHBACK_EARNED = """
+🎉 *Keshbek olindi!*
+
+💵 +{earned:,} so'm ({percent}%)
+💰 Yangi balans: {new_balance:,} so'm
+"""
+
+CASHBACK_EARNED_RU = """
+🎉 *Кешбэк получен!*
+
+💵 +{earned:,} сум ({percent}%)
+💰 Новый баланс: {new_balance:,} сум
+"""
+
+CASHBACK_USED = """
+✅ *Keshbek ishlatildi!*
+
+💵 Chegirma: -{used:,} so'm
+💳 To'lov: {payment:,} so'm
+💰 Qolgan balans: {remaining:,} so'm
+"""
+
+CASHBACK_USED_RU = """
+✅ *Кешбэк использован!*
+
+💵 Скидка: -{used:,} сум
+💳 Оплата: {payment:,} сум
+💰 Остаток: {remaining:,} сум
+"""
+
+# ===== CONTACT =====
+
+BARBER_CONTACT = """
+📞 *Sartarosh bilan bog'lanish*
+
+👨‍💼 Ism: {name}
+📱 Telefon: {phone}
+📍 Manzil: {address}
+
+_Qo'ng'iroq qilishingiz yoki yozishingiz mumkin_
+"""
+
+BARBER_CONTACT_RU = """
+📞 *Связаться с барбером*
+
+👨‍💼 Имя: {name}
+📱 Телефон: {phone}
+📍 Адрес: {address}
+
+_Можете позвонить или написать_
+"""
+
+BTN_CONTACT = "📞 Bog'lanish"
+BTN_CONTACT_RU = "📞 Связаться"
+BTN_CASHBACK = "💰 Keshbek"
+BTN_CASHBACK_RU = "💰 Кешбэк"
+
 # ===== ERRORS =====
 
 ERROR_GENERIC = "❌ Xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring."
