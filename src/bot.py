@@ -7,7 +7,7 @@ Telegram bot for barbershop booking and management
 import os
 import logging
 from datetime import datetime, timedelta
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton
 from telegram.ext import (
     Application, CommandHandler, MessageHandler, CallbackQueryHandler,
     ConversationHandler, filters, ContextTypes
@@ -117,7 +117,19 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def register_name(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handle name input during registration."""
     context.user_data['name'] = update.message.text
-    await update.message.reply_text(msg.REGISTER_PHONE, parse_mode='Markdown')
+    
+    # Create keyboard with phone share button
+    keyboard = ReplyKeyboardMarkup(
+        [[KeyboardButton(msg.BTN_SHARE_PHONE, request_contact=True)]],
+        resize_keyboard=True,
+        one_time_keyboard=True
+    )
+    
+    await update.message.reply_text(
+        msg.REGISTER_PHONE,
+        reply_markup=keyboard,
+        parse_mode='Markdown'
+    )
     return REGISTER_PHONE
 
 
@@ -125,7 +137,14 @@ async def register_phone(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handle phone input during registration."""
     user = update.effective_user
     name = context.user_data.get('name', user.first_name)
-    phone = None if update.message.text == '/skip' else update.message.text
+    
+    # Get phone from contact or text
+    if update.message.contact:
+        phone = update.message.contact.phone_number
+    elif update.message.text == '/skip':
+        phone = None
+    else:
+        phone = update.message.text
     
     result = db.register_client(user.id, name, phone)
     
@@ -411,27 +430,55 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # ===== REMINDER JOB =====
 
 async def send_reminders(context: ContextTypes.DEFAULT_TYPE):
-    """Send reminders for upcoming bookings."""
-    reminders = db.get_pending_reminders()
+    """Send reminders for upcoming bookings (1h and 30m before)."""
     
-    for r in reminders:
+    # 1-hour reminders
+    reminders_1h = db.get_pending_reminders_1h()
+    for r in reminders_1h:
         try:
             dt = datetime.strptime(r['booking_date'], "%Y-%m-%d")
             date_display = f"{dt.strftime('%d.%m.%Y')} ({msg.DAYS[dt.weekday()]})"
             
+            # Choose language
+            if r.get('language') == 'ru':
+                text = msg.REMINDER_1H_RU.format(date=date_display, time=r['booking_time'])
+            else:
+                text = msg.REMINDER_1H.format(date=date_display, time=r['booking_time'])
+            
             await context.bot.send_message(
                 chat_id=r['telegram_id'],
-                text=msg.REMINDER.format(
-                    date=date_display,
-                    time=r['booking_time']
-                ),
+                text=text,
                 parse_mode='Markdown'
             )
             
-            db.mark_reminder_sent(r['id'])
-            logger.info(f"Reminder sent for booking {r['id']}")
+            db.mark_reminder_sent(r['id'], 1)
+            logger.info(f"1h reminder sent for booking {r['id']}")
         except Exception as e:
-            logger.error(f"Failed to send reminder: {e}")
+            logger.error(f"Failed to send 1h reminder: {e}")
+    
+    # 30-minute reminders
+    reminders_30m = db.get_pending_reminders_30m()
+    for r in reminders_30m:
+        try:
+            dt = datetime.strptime(r['booking_date'], "%Y-%m-%d")
+            date_display = f"{dt.strftime('%d.%m.%Y')} ({msg.DAYS[dt.weekday()]})"
+            
+            # Choose language
+            if r.get('language') == 'ru':
+                text = msg.REMINDER_30M_RU.format(date=date_display, time=r['booking_time'])
+            else:
+                text = msg.REMINDER_30M.format(date=date_display, time=r['booking_time'])
+            
+            await context.bot.send_message(
+                chat_id=r['telegram_id'],
+                text=text,
+                parse_mode='Markdown'
+            )
+            
+            db.mark_reminder_sent(r['id'], 2)
+            logger.info(f"30m reminder sent for booking {r['id']}")
+        except Exception as e:
+            logger.error(f"Failed to send 30m reminder: {e}")
 
 
 def main():

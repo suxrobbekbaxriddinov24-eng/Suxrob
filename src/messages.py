@@ -35,12 +35,19 @@ HELP = """
 # ===== REGISTRATION =====
 
 REGISTER_START = "📝 *Ro'yxatdan o'tish*\n\nIsmingizni kiriting:"
+REGISTER_START_RU = "📝 *Регистрация*\n\nВведите ваше имя:"
 
-REGISTER_PHONE = "📱 Telefon raqamingizni kiriting (ixtiyoriy):\n\nMasalan: +998901234567\n\n/skip - O'tkazib yuborish"
+REGISTER_PHONE = "📱 Telefon raqamingizni yuboring:\n\nQuyidagi tugmani bosing 👇"
+REGISTER_PHONE_RU = "📱 Отправьте ваш номер телефона:\n\nНажмите кнопку ниже 👇"
 
 REGISTER_SUCCESS = "✅ *Ro'yxatdan o'tdingiz!*\n\nEndi siz vaqt band qila olasiz."
+REGISTER_SUCCESS_RU = "✅ *Вы зарегистрированы!*\n\nТеперь вы можете записаться."
 
 REGISTER_EXISTS = "ℹ️ Siz allaqachon ro'yxatdan o'tgansiz."
+REGISTER_EXISTS_RU = "ℹ️ Вы уже зарегистрированы."
+
+BTN_SHARE_PHONE = "📱 Telefon raqamni yuborish"
+BTN_SHARE_PHONE_RU = "📱 Отправить номер телефона"
 
 # ===== BOOKING =====
 
@@ -88,15 +95,49 @@ CANCEL_NOT_FOUND = "❌ Bu ID bilan band topilmadi."
 
 # ===== REMINDERS =====
 
-REMINDER = """
+REMINDER_1H = """
 ⏰ *Eslatma!*
 
-Sizning sartaroshxonaga tashrifingiz 1 soatdan keyin:
+Sizning sartaroshxonaga tashrifingiz *1 soatdan* keyin:
 
 📅 Sana: {date}
 🕐 Vaqt: {time}
 
 O'z vaqtida keling! 💈
+"""
+
+REMINDER_30M = """
+⏰ *Eslatma!*
+
+Sizning sartaroshxonaga tashrifingiz *30 daqiqadan* keyin:
+
+📅 Sana: {date}
+🕐 Vaqt: {time}
+
+O'z vaqtida keling! 💈
+"""
+
+# Russian versions
+REMINDER_1H_RU = """
+⏰ *Напоминание!*
+
+Ваш визит в барбершоп через *1 час*:
+
+📅 Дата: {date}
+🕐 Время: {time}
+
+Приходите вовремя! 💈
+"""
+
+REMINDER_30M_RU = """
+⏰ *Напоминание!*
+
+Ваш визит в барбершоп через *30 минут*:
+
+📅 Дата: {date}
+🕐 Время: {time}
+
+Приходите вовремя! 💈
 """
 
 # ===== ADMIN =====

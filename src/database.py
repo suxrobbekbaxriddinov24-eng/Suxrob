@@ -31,6 +31,7 @@ def init_database():
             telegram_id INTEGER UNIQUE NOT NULL,
             name TEXT NOT NULL,
             phone TEXT,
+            language TEXT DEFAULT 'uz',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             is_blocked INTEGER DEFAULT 0
         )
@@ -364,14 +365,14 @@ def complete_booking(booking_id: int, amount: int) -> bool:
     return True
 
 
-def get_pending_reminders() -> List[Dict[str, Any]]:
-    """Get bookings that need reminders (1 hour before)."""
+def get_pending_reminders_1h() -> List[Dict[str, Any]]:
+    """Get bookings that need 1-hour reminders."""
     conn = get_connection()
     cursor = conn.cursor()
     
-    # Get bookings in the next 1-2 hours that haven't been reminded
+    # Get bookings in 55-65 minutes that haven't had 1h reminder
     cursor.execute(
-        """SELECT b.*, c.telegram_id, c.name as client_name
+        """SELECT b.*, c.telegram_id, c.name as client_name, c.language
            FROM bookings b
            JOIN clients c ON b.client_id = c.id
            WHERE b.status = 'active' 
@@ -386,12 +387,34 @@ def get_pending_reminders() -> List[Dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
-def mark_reminder_sent(booking_id: int):
-    """Mark reminder as sent."""
+def get_pending_reminders_30m() -> List[Dict[str, Any]]:
+    """Get bookings that need 30-minute reminders."""
     conn = get_connection()
     cursor = conn.cursor()
     
-    cursor.execute("UPDATE bookings SET reminder_sent = 1 WHERE id = ?", (booking_id,))
+    # Get bookings in 25-35 minutes that have had 1h reminder but not 30m
+    cursor.execute(
+        """SELECT b.*, c.telegram_id, c.name as client_name, c.language
+           FROM bookings b
+           JOIN clients c ON b.client_id = c.id
+           WHERE b.status = 'active' 
+           AND b.reminder_sent = 1
+           AND b.booking_date = date('now')
+           AND time(b.booking_time) BETWEEN time('now', '+25 minutes') AND time('now', '+35 minutes')"""
+    )
+    
+    rows = cursor.fetchall()
+    conn.close()
+    
+    return [dict(row) for row in rows]
+
+
+def mark_reminder_sent(booking_id: int, reminder_type: int = 1):
+    """Mark reminder as sent. reminder_type: 1 = 1h, 2 = 30m"""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute("UPDATE bookings SET reminder_sent = ? WHERE id = ?", (reminder_type, booking_id))
     
     conn.commit()
     conn.close()
