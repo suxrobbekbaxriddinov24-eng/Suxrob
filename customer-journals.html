@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faoliyat Jurnali - Kivo Club</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="customer-journals.css">
+</head>
+
+<body>
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">🏋️</div>
+            <div class="logo-text">
+                <div class="logo-title">Kivo Club</div>
+                <div class="logo-subtitle">Admin paneli</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-item" onclick="window.location.href='index.html'">
+                <span class="nav-item-icon">📊</span>
+                <span>Boshqaruv paneli</span>
+            </div>
+            <div class="nav-item active" onclick="window.location.href='customers.html'">
+                <span class="nav-item-icon">👥</span>
+                <span>Mijozlar</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='plans.html'">
+                <span class="nav-item-icon">💰</span>
+                <span>Xizmatlar va Tariflar</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='savdo.html'">
+                <span class="nav-item-icon">🍹</span>
+                <span>Savdo (Bar)</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='inventory.html'">
+                <span class="nav-item-icon">📦</span>
+                <span>Ombor (Mahsulotlar)</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='moliya.html'">
+                <span class="nav-item-icon">📈</span>
+                <span>Moliya</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='sozlamalar.html'">
+                <span class="nav-item-icon">⚙️</span>
+                <span>Sozlamalar</span>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">J</div>
+                <div class="user-info">
+                    <h3>Jasur R.</h3>
+                    <p>Rahbar</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <button class="btn-secondary back-btn" onclick="goBack()">← Mijozga qaytish</button>
+                <div>
+                    <h1 id="pageTitle">Faoliyat Jurnali</h1>
+                    <p>Mijoz harakatlari tarixi</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="timer-badge">
+                    <span class="timer-icon">🕐</span>
+                    <span id="timer">00:00:00</span>
+                </div>
+                <button class="btn-primary" onclick="exportPDF()">
+                    📄 PDF Export
+                </button>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="journals-content">
+
+            <!-- Customer Mini Card -->
+            <div class="customer-mini-card" id="customerMiniCard">
+                <div class="mini-card-avatar" id="miniAvatar">?</div>
+                <div class="mini-card-info">
+                    <div class="mini-card-name" id="miniName">—</div>
+                    <div class="mini-card-meta">
+                        <span id="miniId">ID: —</span>
+                        <span class="meta-dot">•</span>
+                        <span id="miniPlan">Tarif: —</span>
+                    </div>
+                </div>
+                <div class="mini-card-status" id="miniStatus">—</div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="journals-stats">
+                <div class="stat-box">
+                    <div class="stat-box-label">Jami tashriflar</div>
+                    <div class="stat-box-value" id="statVisits">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Jami to'lovlar</div>
+                    <div class="stat-box-value stat-box-value--green" id="statPayments">0 UZS</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Bar xaridlari</div>
+                    <div class="stat-box-value stat-box-value--orange" id="statBar">0 UZS</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">So'nggi tashrif</div>
+                    <div class="stat-box-value stat-box-value--muted" id="statLastVisit">—</div>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="journal-tabs">
+                <button class="journal-tab active" data-filter="all" onclick="setFilter('all')">Barcha harakatlar</button>
+                <button class="journal-tab" data-filter="checkin" onclick="setFilter('checkin')">Tashriflar</button>
+                <button class="journal-tab" data-filter="payment" onclick="setFilter('payment')">To'lovlar</button>
+                <button class="journal-tab" data-filter="bar" onclick="setFilter('bar')">Bar savdosi</button>
+            </div>
+
+            <!-- Activity Table -->
+            <div class="activity-table-wrapper">
+                <table class="activity-table">
+                    <thead>
+                        <tr>
+                            <th>SANA VA VAQT</th>
+                            <th>HARAKAT TURI</th>
+                            <th>TAFSILOTLAR</th>
+                            <th>ADMINISTRATOR</th>
+                            <th>SUMMA / IZOH</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityTableBody">
+                        <!-- Rows rendered by JS -->
+                    </tbody>
+                </table>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-title">Faoliyat topilmadi</div>
+                    <div class="empty-state-desc">Bu mijoz uchun hech qanday harakat qayd etilmagan.</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script src="customer-journals.js"></script>
+</div>
+</body>
+
+</html>

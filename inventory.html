@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kivo Club - Ombor va Mahsulotlar boshqaruvi">
+    <title>Kivo Club - Ombor (Mahsulotlar)</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="inventory.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">💪</div>
+                    <div class="logo-text">
+                        <h1>Kivo Club</h1>
+                        <p>Admin paneli</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-item" href="index.html">
+                    <span class="nav-item-icon">📊</span>
+                    <span>Boshqaruv paneli</span>
+                </a>
+                <a class="nav-item" href="customers.html">
+                    <span class="nav-item-icon">👥</span>
+                    <span>Mijozlar</span>
+                </a>
+                <a class="nav-item" href="plans.html">
+                    <span class="nav-item-icon">💰</span>
+                    <span>Xizmatlar va Tariflar</span>
+                </a>
+                <a class="nav-item" href="savdo.html">
+                    <span class="nav-item-icon">🍹</span>
+                    <span>Savdo (Bar)</span>
+                </a>
+                <a class="nav-item active" href="inventory.html">
+                    <span class="nav-item-icon">📦</span>
+                    <span>Ombor (Mahsulotlar)</span>
+                </a>
+                <a class="nav-item" href="moliya.html">
+                    <span class="nav-item-icon">📈</span>
+                    <span>Moliya</span>
+                </a>
+                <a class="nav-item" href="sozlamalar.html">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span>Sozlamalar</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">J</div>
+                    <div class="user-info">
+                        <h3>Jasur R.</h3>
+                        <p>Rahbar</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                        <div>
+                            <h1>Ombor (Mahsulotlar)</h1>
+                            <p>Barcha mahsulotlar va ombor zaxiralarini boshqarish</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="timer-badge">
+                        <span class="timer-icon">🕐</span>
+                        <span id="timer">00:00:00</span>
+                    </div>
+                    <button class="btn-primary" onclick="openAddModal()">
+                        ➕ Mahsulot qo'shish
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="inventory-content">
+
+                <!-- Stats Row -->
+                <div class="stats-grid inventory-stats">
+                    <div class="stat-card" style="--card-color: var(--color-primary); --icon-bg: rgba(0,255,136,0.1);">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="color: var(--color-primary);">📦</div>
+                        </div>
+                        <div class="stat-label">Jami mahsulotlar</div>
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-footer">Omboringizda mavjud turlar</div>
+                    </div>
+
+                    <div class="stat-card"
+                        style="--card-color: var(--color-accent-red); --icon-bg: rgba(255,92,92,0.1);">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="color: var(--color-accent-red);">⚠️</div>
+                        </div>
+                        <div class="stat-label">Kam qolgan</div>
+                        <div class="stat-value" id="statLowStock">0</div>
+                        <div class="stat-footer">Miqdori 10 tadan kam</div>
+                    </div>
+
+                    <div class="stat-card"
+                        style="--card-color: var(--color-accent-orange); --icon-bg: rgba(255,149,0,0.1);">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="color: var(--color-accent-orange);">💰</div>
+                        </div>
+                        <div class="stat-label">Bugungi savdo</div>
+                        <div class="stat-value" id="statTodaySales">0</div>
+                        <div class="stat-footer">UZS, bugungi tushum</div>
+                    </div>
+
+                    <div class="stat-card"
+                        style="--card-color: var(--color-accent-blue); --icon-bg: rgba(74,158,255,0.1);">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="color: var(--color-accent-blue);">🏷️</div>
+                        </div>
+                        <div class="stat-label">Kategoriyalar</div>
+                        <div class="stat-value" id="statCategories">0</div>
+                        <div class="stat-footer">Noyob kategoriya turlari</div>
+                    </div>
+                </div>
+
+                <!-- Search & Filter Bar -->
+                <div class="inventory-toolbar">
+                    <div class="search-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" class="search-input"
+                            placeholder="Mahsulot nomi yoki kategoriya bo'yicha qidirish..." oninput="filterProducts()">
+                    </div>
+                    <button class="btn-secondary filter-btn" onclick="filterProducts()">
+                        🔽 Filter
+                    </button>
+                </div>
+
+                <!-- Product Table -->
+                <div class="table-wrapper" id="tableWrapper">
+                    <table class="product-table">
+                        <thead>
+                            <tr>
+                                <th class="col-image">RASM</th>
+                                <th class="col-name">MAHSULOT NOMI</th>
+                                <th class="col-category">KATEGORIYA</th>
+                                <th class="col-price">NARXI (SOTISH)</th>
+                                <th class="col-qty">QOLDIQ</th>
+                                <th class="col-status">HOLAT</th>
+                                <th class="col-actions">AMALLAR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody">
+                            <!-- Rows rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div class="inventory-empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-icon-wrap">
+                        <div class="empty-icon-circle">
+                            <span class="empty-icon">📦</span>
+                        </div>
+                        <div class="empty-icon-badge">➕</div>
+                    </div>
+                    <h3>Hozircha mahsulotlar mavjud emas</h3>
+                    <p>Omborga birinchi mahsulotingizni qo'shing. Mahsulotlarni qo'shgach, ularni bar savdosida ham
+                        ishlatishingiz mumkin.</p>
+                    <button class="btn-primary" onclick="openAddModal()">
+                        ➕ Birinchi mahsulotni qo'shish
+                    </button>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== ADD / EDIT MODAL ==================== -->
+    <div class="modal" id="productModal">
+        <div class="modal-overlay" onclick="closeProductModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalTitle">Mahsulot qo'shish</h2>
+                    <p id="modalSubtitle">Yangi mahsulotni omborga qo'shing</p>
+                </div>
+                <button class="modal-close" onclick="closeProductModal()">✕</button>
+            </div>
+
+            <form id="productForm" class="modal-body" onsubmit="saveProduct(event)">
+                <input type="hidden" id="editProductId">
+
+                <!-- Image Upload -->
+                <div class="form-group">
+                    <label>Mahsulot rasmi</label>
+                    <div class="photo-btns" style="display:flex; gap:10px; margin-bottom: 10px;">
+                        <button type="button" class="btn-secondary"
+                            onclick="document.getElementById('imageInput').click()" style="flex:1;">📁 Fayldan
+                            yuklash</button>
+                        <button type="button" class="btn-secondary" onclick="openCameraModal()" style="flex:1;">📸
+                            Kamera orqali</button>
+                    </div>
+                    <div class="image-upload-area" id="imageUploadArea"
+                        onclick="document.getElementById('imageInput').click()">
+                        <img id="imagePreview" class="image-preview" src="" alt="" style="display: none;">
+                        <div class="image-placeholder" id="imagePlaceholder">
+                            <span class="image-placeholder-icon">📷</span>
+                            <span class="image-placeholder-text">Rasm yuklash uchun bosing</span>
+                            <span class="image-placeholder-hint">PNG, JPG, WEBP — max 5MB</span>
+                        </div>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;"
+                        onchange="handleImageUpload(event)">
+                </div>
+
+                <!-- Camera Modal -->
+                <div id="cameraModal"
+                    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:10000; flex-direction:column; align-items:center; justify-content:center; gap:16px;">
+                    <video id="cameraStream" autoplay playsinline
+                        style="width:100%; max-width:480px; border-radius:12px; background:#000;"></video>
+                    <canvas id="cameraCanvas" style="display:none;"></canvas>
+                    <div style="display:flex; gap:12px;">
+                        <button type="button" onclick="captureFromCamera()"
+                            style="padding:12px 28px; background:linear-gradient(135deg,#00ff88,#00cc66); color:#000; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer;">📸
+                            Suratga olish</button>
+                        <button type="button" onclick="closeCameraModal()"
+                            style="padding:12px 28px; background:#222; color:#fff; border:1px solid #333; border-radius:10px; font-size:15px; cursor:pointer;">✕
+                            Bekor qilish</button>
+                    </div>
+                </div>
+
+                <!-- Name & Category -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Mahsulot nomi *</label>
+                        <input type="text" id="productName" placeholder="Masalan: Protein Bar" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kategoriya</label>
+                        <input type="text" id="productCategory" list="categoryOptions"
+                            placeholder="Masalan: Ichimliqlar (yangi yarating)" autocomplete="off">
+                        <datalist id="categoryOptions"></datalist>
+                    </div>
+                </div>
+
+                <!-- Barcode & Quantity -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Shtrix-kod (ixtiyoriy)</label>
+                        <input type="text" id="productBarcode" placeholder="Masalan: 4680012345678">
+                    </div>
+                    <div class="form-group">
+                        <label>Mahsulot miqdori *</label>
+                        <input type="number" id="productQuantity" placeholder="0" min="0" required>
+                    </div>
+                </div>
+
+                <!-- Unit & Purchase Price -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>O'lchov birligi</label>
+                        <select id="productUnit">
+                            <option value="dona">Dona</option>
+                            <option value="kg">Kilogramm (kg)</option>
+                            <option value="litr">Litr</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sotib olingan narxi (UZS) *</label>
+                        <input type="number" id="productPurchasePrice" placeholder="0" min="0" required>
+                    </div>
+                </div>
+
+                <!-- Selling Price -->
+                <div class="form-group">
+                    <label>Sotish narxi (UZS) *</label>
+                    <input type="number" id="productPrice" placeholder="0" min="0" required>
+                </div>
+            </form>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeProductModal()">Bekor qilish</button>
+                <button type="submit" form="productForm" class="btn-primary">
+                    💾 Saqlash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DELETE CONFIRMATION MODAL ==================== -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-overlay" onclick="closeDeleteModal()"></div>
+        <div class="modal-content modal-content--danger">
+            <div class="modal-header">
+                <div>
+                    <h2>Mahsulotni o'chirish</h2>
+                    <p>Bu amalni qaytarib bo'lmaydi</p>
+                </div>
+                <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="delete-warning">
+                    <div class="delete-warning-icon">🗑️</div>
+                    <div class="delete-warning-text">
+                        <h3 id="deleteProductName">Mahsulot nomi</h3>
+                        <p>Ushbu mahsulotni o'chirishni xohlaysizmi? Mahsulot ombordan butunlay o'chiriladi va bu amalni
+                            bekor qilib bo'lmaydi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeDeleteModal()">Bekor qilish</button>
+                <button type="button" class="btn-danger" onclick="deleteProduct()">
+                    🗑️ Ha, o'chirish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="inventory.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kivo Club - Sport zali boshqaruv tizimi">
+    <title>Kivo Club - Boshqaruv Paneli</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">💪</div>
+                    <div class="logo-text">
+                        <h1>Kivo Club</h1>
+                        <p>Admin paneli</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item active">
+                    <span class="nav-item-icon">📊</span>
+                    <span>Boshqaruv paneli</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='customers.html'">
+                    <span class="nav-item-icon">👥</span>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='plans.html'">
+                    <span class="nav-item-icon">💰</span>
+                    <span>Xizmatlar va Tariflar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='savdo.html'">
+                    <span class="nav-item-icon">🍹</span>
+                    <span>Savdo (Bar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='inventory.html'">
+                    <span class="nav-item-icon">📦</span>
+                    <span>Ombor (Mahsulotlar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='moliya.html'">
+                    <span class="nav-item-icon">📈</span>
+                    <span>Moliya</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='sozlamalar.html'">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span>Sozlamalar</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">J</div>
+                    <div class="user-info">
+                        <h3 id="userName">Jasur R.</h3>
+                        <p id="userRole">Rahbar</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <header class="page-header">
+                <div class="header-title">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                        <div>
+                            <h2>Tizim holati</h2>
+                            <p>Xush kelibsiz, Jasur. Bugungi yangiliklar bilan tanishing.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="timer-display">
+                        <div class="timer-value" id="timer">00:00:00</div>
+                        <div class="timer-label">TOSHKENT VAQTI</div>
+                    </div>
+                    <button class="notification-btn">
+                        🔔
+                        <span class="notification-badge" style="display:none">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Alert Banner -->
+                <div class="alert-banner">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <h3>Xizmatlar sozlanmagan</h3>
+                        <p>Mijozlarni ro'yxatga olishdan oldin kamida bitta xizmat (tarif) yaratishingiz kerak.</p>
+                    </div>
+                    <button class="alert-action" onclick="window.location.href='plans.html'">XIZMAT QO'SHISH</button>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card"
+                        style="--card-color: var(--color-primary); --icon-bg: rgba(0, 255, 136, 0.1);">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="color: var(--color-primary);">👥</div>
+                            <div class="stat-trend">0% —</div>
+                        </div>
+                        <div class="stat-label">Mijozlar soni</div>
+                        <div class="stat-value">0</div>
+                        <div class="stat-footer">
+                            <span style="color: var(--color-primary);">⚠️</span> Avval kamida bitta xizmat (tarif)
+                            yarating
+                        </div>
+                    </div>
+
+                    <div class="stat-card"
+                        style="--card-color: var(--color-accent-blue); --icon-bg: rgba(74, 158, 255, 0.1);">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="color: var(--color-accent-blue);">💳</div>
+                            <div class="stat-trend">0% —</div>
+                        </div>
+                        <div class="stat-label">Kunlik tushum</div>
+                        <div class="stat-value">0 UZS</div>
+                        <div class="stat-footer">
+                            <span style="color: var(--color-primary);">⚠️</span> Avval kamida bitta xizmat (tarif)
+                            yarating
+                        </div>
+                    </div>
+
+                    <div class="stat-card"
+                        style="--card-color: var(--color-accent-purple); --icon-bg: rgba(157, 92, 255, 0.1);">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="color: var(--color-accent-purple);">📋</div>
+                            <div class="stat-trend">0% —</div>
+                        </div>
+                        <div class="stat-label">Obunalar</div>
+                        <div class="stat-value">0 UZS</div>
+                        <div class="stat-footer">
+                            <span style="color: var(--color-primary);">⚠️</span> Avval kamida bitta xizmat (tarif)
+                            yarating
+                        </div>
+                    </div>
+
+                    <div class="stat-card"
+                        style="--card-color: var(--color-accent-orange); --icon-bg: rgba(255, 149, 0, 0.1);">
+                        <div class="stat-header">
+                            <div class="stat-icon" style="color: var(--color-accent-orange);">🍹</div>
+                            <div class="stat-trend">0% —</div>
+                        </div>
+                        <div class="stat-label">Bar savdosi</div>
+                        <div class="stat-value">0 UZS</div>
+                        <div class="stat-footer">Bugun hali hech kim kelmadi!</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <div class="action-card" onclick="navigateTo('customers')">
+                        <div class="action-icon">👤</div>
+                        <div class="action-content">
+                            <h3>Mijozni ro'yxatga olish</h3>
+                            <p>Yangi mijoz qo'shish va ro'yxatdan o'tkazish</p>
+                        </div>
+                    </div>
+                    <div class="action-card" onclick="navigateTo('shop')">
+                        <div class="action-icon">🏆</div>
+                        <div class="action-content">
+                            <h3>Tezkor savdo</h3>
+                            <p>Bar mahsulotlarini sotish va hisoblash</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Grid -->
+                <div class="activity-grid">
+                    <div class="activity-section">
+                        <div class="section-header">
+                            <h3>Muddati tugayotganlar (<3 kun)</h3>
+                                    <span class="section-action">HAMMASINI KO'RISH</span>
+                        </div>
+                        <div class="empty-state">
+                            <div class="empty-icon">🔕</div>
+                            <p>Hozircha ma'lumot yo'q</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-section">
+                        <div class="section-header">
+                            <h3>Jonli faollik</h3>
+                        </div>
+                        <div class="empty-state">
+                            <div class="empty-icon">🔄</div>
+                            <p>Bugun hali hech kim kelmadi!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activity-section mt-lg">
+                    <div class="section-header">
+                        <h3>Tushum taqsimoti (Bugun)</h3>
+                    </div>
+                    <div class="empty-state">
+                        <div class="empty-icon">📊</div>
+                        <p>Bugun hali hech kim kelmadi!</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="dashboard.js"></script>
+    <style>
+        .expiring-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .expiring-item:last-child {
+            border-bottom: none;
+        }
+
+        .expiring-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--color-bg-primary);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .expiring-info {
+            flex: 1;
+        }
+
+        .expiring-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .feed-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .feed-item:last-child {
+            border-bottom: none;
+        }
+
+        .feed-icon {
+            font-size: 20px;
+            width: 32px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .feed-info {
+            flex: 1;
+        }
+
+        .feed-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .breakdown-row {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+
+    <script>
+        // Update user profile based on logged-in user
+        function updateUserProfile() {
+            const adminName = localStorage.getItem('kivoGymAdminName') || 'Jasur R.';
+            const adminRole = localStorage.getItem('kivoGymAdminRole') || 'Rahbar';
+
+            document.getElementById('userName').textContent = adminName;
+            document.getElementById('userRole').textContent = adminRole;
+
+            // Update avatar with initials
+            const initials = adminName.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'J';
+            document.getElementById('userAvatar').textContent = initials;
+        }
+
+        // Run on page load
+        updateUserProfile();
+    </script>
+</body>
+
+</html>

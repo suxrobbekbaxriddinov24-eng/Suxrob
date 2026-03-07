@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(find \"d:/Suxrob/kivo by claude \\(3\\)/kivo by claude\" -type f \\\\\\( -name \"*.html\" -o -name \"*.js\" \\\\\\))",
+      "Bash(find \"d:/Suxrob/kivo by claude \\(3\\)/kivo by claude\" -name \"*.js\" -type f)",
+      "Bash(ls -la \"d:/Suxrob/kivo by claude \\(3\\)/kivo by claude/admin/\")"
+    ]
+  }
+}

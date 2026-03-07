@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filial Tahrirlash — Kivo Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .status-card {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .status-card.active {
+      background: #d1fae5;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-badge-large {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fee2e2;
+      color: #991b1b;
+      float: right;
+    }
+
+    .status-badge-large.active {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .tariff-section {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .tariff-summary {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .tariff-summary:last-child {
+      border-bottom: none;
+    }
+
+    .tariff-total {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2563eb;
+      padding-top: 16px;
+    }
+
+    .info-box {
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .info-box-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #1e40af;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .info-box-text {
+      font-size: 13px;
+      color: #1e40af;
+      line-height: 1.6;
+    }
+
+    .detail-row {
+      margin-bottom: 20px;
+    }
+
+    .detail-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e293b;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar-small {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .btn-danger {
+      background: white;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebarEl"></aside>
+    <div class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="dashboard.html" class="bc-item">Boshqaruv paneli</a>
+          <span class="bc-sep">›</span>
+          <a href="klublar.html" class="bc-item">Klublar</a>
+          <span class="bc-sep">›</span>
+          <a href="#" class="bc-item" id="klubBreadcrumb">...</a>
+        </div>
+        <div class="topbar-search">
+          <svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+            viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" placeholder="Qidirish..." id="globalSearch" />
+        </div>
+        <div class="topbar-actions">
+          <button class="topbar-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Filial Tahrirlash</h1>
+            <p class="page-subtitle" id="filialIdDisplay">ID: ...</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary" onclick="history.back()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              Orqaga
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 360px;gap:24px;">
+          <!-- Main Content -->
+          <div>
+            <!-- Status Card -->
+            <div class="status-card" id="statusCard">
+              <span class="status-badge-large" id="statusBadge">● Bloklangan</span>
+              <h2 style="font-size:18px;font-weight:700;margin-bottom:8px;">Joriy Holat</h2>
+              <p id="statusMessage" style="color:#991b1b;font-size:13px;line-height:1.6;">
+                Ushbu filial hozirda to'lov muddati o'tganligi sababli vaqtinchalik bloklangan.
+                Faollashtirishuchun tarifni yangilang.
+              </p>
+            </div>
+
+            <!-- Tariff Renewal Section -->
+            <div class="tariff-section">
+              <h3 style="font-size:16px;font-weight:700;margin-bottom:20px;">Tarif va Muddatni Yangilash</h3>
+
+              <div class="form-group">
+                <label class="form-label">Tarif rejasi</label>
+                <select class="form-select" id="tarifRejasi" onchange="calculateTotal()">
+                  <option value="">Tanlang...</option>
+                </select>
+                <p id="tarifDescription" style="font-size:12px;color:#64748b;margin-top:6px;"></p>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                <div class="form-group">
+                  <label class="form-label">Boshlanish sanasi</label>
+                  <input type="date" class="form-input" id="boshlanishSana" onchange="calculateEndDate()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tugash sanasi</label>
+                  <input type="date" class="form-input" id="tugashSana" readonly style="background:#f8fafc;" />
+                </div>
+              </div>
+
+              <div id="tarifSummary" style="display:none;">
+                <div class="tariff-summary">
+                  <span>Tarif narxi:</span>
+                  <span id="tarifNarxi">0 so'm</span>
+                </div>
+                <div class="tariff-summary">
+                  <span>Muddat:</span>
+                  <span id="tarifMuddat">0 oy</span>
+                </div>
+                <div class="tariff-total">
+                  <span>Jami to'lov:</span>
+                  <span id="jamiTolov" style="float:right;">0 so'm</span>
+                </div>
+              </div>
+
+              <div style="margin-top:24px;">
+                <div class="info-box">
+                  <div class="info-box-title">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10" stroke="currentColor" fill="none" stroke-width="2"/>
+                      <path d="M12 8v4M12 16h.01"/>
+                    </svg>
+                    Eslatma
+                  </div>
+                  <div class="info-box-text">
+                    Tarif o'zgartirilganda yangi imkoniyatlar darhol kuchga kiradi.
+                    To'lov tarixi avtomatik ravishda hisobotlarda aks etadi.
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:12px;">
+                  <button class="btn btn-danger" onclick="toggleBlock()">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10"/>
+                      <line x1="15" y1="9" x2="9" y2="15"/>
+                      <line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                    <span id="blockBtnText">Filialni butunlay bloklash</span>
+                  </button>
+                  <button class="btn btn-primary" style="flex:1;" onclick="renewTariff()">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Tasdiqlash va faollashtirish
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <div>
+            <div class="card">
+              <h3 style="font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:20px;">
+                FILIAL MA'LUMOTLARI
+              </h3>
+
+              <div class="detail-row">
+                <div class="detail-label">Klub nomi</div>
+                <div class="detail-value" id="sidebarKlubNomi">—</div>
+              </div>
+
+              <div class="detail-row">
+                <div class="detail-label">Mas'ul shaxs</div>
+                <div class="user-badge">
+                  <div class="user-avatar-small" id="sidebarAvatar">SA</div>
+                  <div>
+                    <div class="detail-value" id="sidebarRahbar">—</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:2px;" id="sidebarTelefon">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-row">
+                <div class="detail-label">Manzil</div>
+                <div class="detail-value" style="display:flex;align-items:start;gap:6px;">
+                  <span>📍</span>
+                  <span id="sidebarManzil">—</span>
+                </div>
+              </div>
+
+              <div class="detail-row">
+                <div class="detail-label">Ro'yxatdan o'tgan sana</div>
+                <div class="detail-value" id="sidebarSana">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    KA.requireAuth();
+
+    let currentFilial = null;
+    let currentKlub = null;
+    let selectedTarif = null;
+
+    // Get filial ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const filialId = urlParams.get('id');
+
+    if (!filialId) {
+      window.location.href = 'klublar.html';
+    }
+
+    function loadFilialDetails() {
+      currentFilial = KA.filiallar.find(f => f.id === filialId);
+      if (!currentFilial) {
+        KA.toast('Filial topilmadi', 'error');
+        setTimeout(() => window.location.href = 'klublar.html', 1500);
+        return;
+      }
+
+      currentKlub = KA.klublar.find(k => k.id === currentFilial.klubId);
+      if (!currentKlub) {
+        KA.toast('Klub topilmadi', 'error');
+        return;
+      }
+
+      // Set page title
+      document.title = `${currentFilial.nomi} — Kivo Admin`;
+      document.getElementById('filialIdDisplay').textContent = `ID: ${currentFilial.id.slice(0, 8).toUpperCase()}`;
+      document.getElementById('klubBreadcrumb').textContent = currentKlub.nomi;
+      document.getElementById('klubBreadcrumb').href = `klub-detail.html?id=${currentKlub.id}`;
+
+      // Update status
+      updateStatus();
+
+      // Populate sidebar
+      populateSidebar();
+
+      // Load tariffs
+      populateTariffs();
+
+      // Set today as default start date
+      document.getElementById('boshlanishSana').value = KA.today();
+    }
+
+    function updateStatus() {
+      const statusCard = document.getElementById('statusCard');
+      const statusBadge = document.getElementById('statusBadge');
+      const statusMessage = document.getElementById('statusMessage');
+      const blockBtn = document.getElementById('blockBtnText');
+
+      const isBlocked = currentFilial.holat === 'Bloklangan' || currentFilial.holat === 'Kutilmoqda';
+
+      if (isBlocked) {
+        statusCard.classList.remove('active');
+        statusBadge.classList.remove('active');
+        statusBadge.innerHTML = '● Bloklangan';
+        statusMessage.textContent = 'Ushbu filial hozirda to\'lov muddati o\'tganligi sababli vaqtinchalik bloklangan. Faollashtirishuchun tarifni yangilang.';
+        statusMessage.style.color = '#991b1b';
+        blockBtn.textContent = 'Filialni faollashtirish';
+      } else {
+        statusCard.classList.add('active');
+        statusBadge.classList.add('active');
+        statusBadge.innerHTML = '● Faol';
+        statusMessage.textContent = 'Filial faol. Barcha xizmatlar va funksiyalar mavjud.';
+        statusMessage.style.color = '#065f46';
+        blockBtn.textContent = 'Filialni bloklash';
+      }
+    }
+
+    function populateSidebar() {
+      document.getElementById('sidebarKlubNomi').textContent = currentKlub.nomi;
+      document.getElementById('sidebarRahbar').textContent = currentKlub.rahbar || '—';
+      document.getElementById('sidebarTelefon').textContent = currentKlub.telefon || '—';
+      document.getElementById('sidebarManzil').textContent = currentFilial.manzil || currentKlub.viloyat || '—';
+      document.getElementById('sidebarSana').textContent = KA.formatDate(currentFilial.sana || KA.today());
+
+      const avatar = document.getElementById('sidebarAvatar');
+      avatar.textContent = KA.initials(currentKlub.rahbar || 'A');
+      avatar.style.background = KA.color(currentKlub.rahbar || 'A');
+    }
+
+    function populateTariffs() {
+      const select = document.getElementById('tarifRejasi');
+      select.innerHTML = '<option value="">Tanlang...</option>' +
+        KA.tariflar.filter(t => t.holat === 'Faol').map(t =>
+          `<option value="${t.id}">${t.nomi} (Oyiga ${KA.num(t.narx)} so'm)</option>`
+        ).join('');
+    }
+
+    function calculateTotal() {
+      const tarifId = document.getElementById('tarifRejasi').value;
+      if (!tarifId) {
+        document.getElementById('tarifSummary').style.display = 'none';
+        document.getElementById('tarifDescription').textContent = '';
+        return;
+      }
+
+      selectedTarif = KA.tariflar.find(t => t.id === tarifId);
+      if (!selectedTarif) return;
+
+      // Show summary
+      document.getElementById('tarifSummary').style.display = 'block';
+      document.getElementById('tarifNarxi').textContent = KA.num(selectedTarif.narx) + ' so\'m';
+      document.getElementById('tarifMuddat').textContent = selectedTarif.muddat + ' kun';
+      document.getElementById('jamiTolov').textContent = KA.num(selectedTarif.narx) + ' so\'m';
+
+      // Show description
+      const features = selectedTarif.xususiyatlar ? selectedTarif.xususiyatlar.join(', ') : 'Standart funksiyalar';
+      document.getElementById('tarifDescription').textContent =
+        `${selectedTarif.nomi} tarifida barcha funksiyalar va 24/7 qo'llab-quvvatlash mavjud.`;
+
+      // Calculate end date
+      calculateEndDate();
+    }
+
+    function calculateEndDate() {
+      const startDate = document.getElementById('boshlanishSana').value;
+      if (!startDate || !selectedTarif) return;
+
+      const start = new Date(startDate);
+      start.setDate(start.getDate() + (selectedTarif.muddat || 30));
+
+      const year = start.getFullYear();
+      const month = String(start.getMonth() + 1).padStart(2, '0');
+      const day = String(start.getDate()).padStart(2, '0');
+
+      document.getElementById('tugashSana').value = `${year}-${month}-${day}`;
+    }
+
+    function renewTariff() {
+      const tarifId = document.getElementById('tarifRejasi').value;
+      const startDate = document.getElementById('boshlanishSana').value;
+      const endDate = document.getElementById('tugashSana').value;
+
+      if (!tarifId) {
+        KA.toast('Iltimos, tarif rejasini tanlang', 'warning');
+        return;
+      }
+
+      if (!startDate) {
+        KA.toast('Iltimos, boshlanish sanasini kiriting', 'warning');
+        return;
+      }
+
+      // Update filial
+      const updatedFiliallar = KA.filiallar.map(f => {
+        if (f.id === filialId) {
+          return {
+            ...f,
+            tarifId: tarifId,
+            holat: 'Faol',
+            boshlanish: startDate,
+            tugash: endDate
+          };
+        }
+        return f;
+      });
+
+      KA.filiallar = updatedFiliallar;
+      currentFilial = KA.filiallar.find(f => f.id === filialId);
+
+      KA.toast('Tarif yangilandi va filial faollashtirildi!', 'success');
+      updateStatus();
+    }
+
+    function toggleBlock() {
+      const newStatus = currentFilial.holat === 'Faol' ? 'Bloklangan' : 'Faol';
+
+      const updatedFiliallar = KA.filiallar.map(f => {
+        if (f.id === filialId) {
+          return { ...f, holat: newStatus };
+        }
+        return f;
+      });
+
+      KA.filiallar = updatedFiliallar;
+      currentFilial = KA.filiallar.find(f => f.id === filialId);
+
+      const msg = newStatus === 'Faol' ? 'Filial faollashtirildi' : 'Filial bloklandi';
+      KA.toast(msg, newStatus === 'Faol' ? 'success' : 'warning');
+      updateStatus();
+    }
+
+    // Initialize
+    loadFilialDetails();
+
+    document.addEventListener('ka:ready', loadFilialDetails);
+  </script>
+</body>
+
+</html>

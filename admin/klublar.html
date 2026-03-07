@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klublar — Kivo Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebarEl"></aside>
+
+    <!-- MAIN -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="dashboard.html" class="bc-item">Bosh sahifa</a>
+          <span class="bc-sep">›</span>
+          <span class="bc-item active">Klublar boshqaruvi</span>
+        </div>
+        <div class="topbar-search">
+          <svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+            viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" placeholder="Qidirish..." id="globalSearchInput" autocomplete="off" />
+          <div class="search-results" id="searchResults" style="display:none;"></div>
+        </div>
+        <div class="topbar-actions">
+          <button class="topbar-btn" id="notificationBtn" style="position:relative;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="notification-badge" id="notificationBadge" style="display:none;"></span>
+            <div class="notifications-dropdown" id="notificationsDropdown" style="display:none;"></div>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Klublar boshqaruvi</h1>
+            <p class="page-subtitle">Barcha sport klublarini boshqaring</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="KA.openModal('addKlubModal')">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Yangi klub
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="filter-bar">
+          <div class="filter-search">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+              style="opacity:.4;flex-shrink:0">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" placeholder="Klub nomi yoki rahbar..." id="searchInput" oninput="renderTable()" />
+          </div>
+          <select class="filter-select" id="statusFilter" onchange="renderTable()">
+            <option value="">Barcha holat</option>
+            <option>Faol</option>
+            <option>Bloklangan</option>
+            <option>Kutilmoqda</option>
+          </select>
+        </div>
+
+        <!-- Table card -->
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Klub nomi</th>
+                  <th>Login ID</th>
+                  <th>Rahbar</th>
+                  <th>Telefon</th>
+                  <th>Filiallar</th>
+                  <th>Holat</th>
+                  <th>Sana</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="klublarBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span class="page-info" id="pageInfo">0 ta klub</span>
+            <div class="page-btns">
+              <button class="page-btn" id="prevBtn" onclick="changePage(-1)" disabled>‹ Oldingi</button>
+              <button class="page-btn" id="nextBtn" onclick="changePage(1)" disabled>Keyingi ›</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ═══ ADD KLUB MODAL ═══ -->
+  <div class="modal-overlay" id="addKlubModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">🏢</div>
+          <span id="klubModalTitle">Yangi klub qo'shish</span>
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('addKlubModal')">×</button>
+      </div>
+      <form id="klubForm" onsubmit="saveKlub(event)">
+        <div class="modal-body">
+          <input type="hidden" id="editKlubId" />
+          <div class="form-group">
+            <label class="form-label">Klub nomi *</label>
+            <input type="text" class="form-input" id="klubNomi" placeholder="masalan: Arena Sport" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rahbar F.I.O *</label>
+            <input type="text" class="form-input" id="klubRahbar" placeholder="Abdullayev Jamshid" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Klub ID (login) *</label>
+              <input type="text" class="form-input" id="klubSlug" placeholder="masalan: arena1" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Telefon raqami</label>
+              <input type="tel" class="form-input" id="klubTelefon" placeholder="99-123-45-67" maxlength="12" oninput="formatPhoneNumber(this)" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Admin Paroli *</label>
+            <input type="text" class="form-input" id="klubPassword" placeholder="Kirish paroli" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Viloyat</label>
+              <select class="form-select" id="klubViloyat">
+                <option value="">Tanlang...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Holat</label>
+              <select class="form-select" id="klubHolat">
+                <option>Faol</option>
+                <option>Kutilmoqda</option>
+                <option>Bloklangan</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="KA.closeModal('addKlubModal')">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Saqlash
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══ ADD FILIAL MODAL ═══ -->
+  <div class="modal-overlay" id="addFilialModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">🏬</div>
+          <span>Yangi filial qo'shish</span>
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('addFilialModal')">×</button>
+      </div>
+      <form id="filialForm" onsubmit="saveFilial(event)">
+        <div class="modal-body">
+          <input type="hidden" id="filialKlubId" />
+          <div class="form-group">
+            <label class="form-label">Filial nomi *</label>
+            <input type="text" class="form-input" id="filialNomi" placeholder="masalan: Markaziy filial" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Manzil</label>
+            <input type="text" class="form-input" id="filialManzil" placeholder="Ko'cha, uy..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mas'ul admin</label>
+            <input type="text" class="form-input" id="filialAdmin" placeholder="F.I.O" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Tarif</label>
+              <select class="form-select" id="filialTarif">
+                <option value="">Tanlang...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Holat</label>
+              <select class="form-select" id="filialHolat">
+                <option>Faol</option>
+                <option>Kutilmoqda</option>
+                <option>Bloklangan</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Boshlanish sanasi</label>
+              <input type="date" class="form-input" id="filialBoshlanish" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tugash sanasi</label>
+              <input type="date" class="form-input" id="filialTugash" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="KA.closeModal('addFilialModal')">Bekor
+            qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══ DELETE CONFIRM ═══ -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">⚠️</div> O'chirishni tasdiqlang
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('deleteModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#475569;font-size:14px;">Bu klubni o'chirmoqchimisiz? Bu amalni qaytarib bo'lmaydi.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="KA.closeModal('deleteModal')">Bekor qilish</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    KA.requireAuth();
+
+    let currentPage = 1;
+    const PER_PAGE = 10;
+    let deleteTargetId = null;
+
+    // Format phone number as user types
+    function formatPhoneNumber(input) {
+      let value = input.value.replace(/\D/g, ''); // Remove all non-digits
+
+      // Format: 99-123-45-67
+      if (value.length > 0) {
+        let formatted = '';
+        if (value.length <= 2) {
+          formatted = value;
+        } else if (value.length <= 5) {
+          formatted = value.slice(0, 2) + '-' + value.slice(2);
+        } else if (value.length <= 7) {
+          formatted = value.slice(0, 2) + '-' + value.slice(2, 5) + '-' + value.slice(5);
+        } else {
+          formatted = value.slice(0, 2) + '-' + value.slice(2, 5) + '-' + value.slice(5, 7) + '-' + value.slice(7, 9);
+        }
+        input.value = formatted;
+      }
+    }
+
+    // Populate viloyat select
+    function populateViloyat() {
+      const sel = document.getElementById('klubViloyat');
+      sel.innerHTML = '<option value="">Tanlang...</option>' +
+        KA.viloyatlar.map(v => `<option value="${v.nomi}">${v.nomi}</option>`).join('');
+    }
+
+    // Populate tarif select in filial modal
+    function populateTarif() {
+      const sel = document.getElementById('filialTarif');
+      sel.innerHTML = '<option value="">Tanlang...</option>' +
+        KA.tariflar.map(t => `<option value="${t.id}">${t.nomi} — ${KA.num(t.narx)} so'm</option>`).join('');
+    }
+
+    function getFiltered() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const st = document.getElementById('statusFilter').value;
+      return KA.klublar.filter(k => {
+        const match = !q || k.nomi?.toLowerCase().includes(q) || k.rahbar?.toLowerCase().includes(q);
+        const stMatch = !st || k.holat === st;
+        return match && stMatch;
+      });
+    }
+
+    function renderTable() {
+      const filtered = getFiltered();
+      const start = (currentPage - 1) * PER_PAGE;
+      const page = filtered.slice(start, start + PER_PAGE);
+      const tbody = document.getElementById('klublarBody');
+
+      document.getElementById('pageInfo').textContent = `${filtered.length} ta klub`;
+      document.getElementById('prevBtn').disabled = currentPage === 1;
+      document.getElementById('nextBtn').disabled = start + PER_PAGE >= filtered.length;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+      <tr><td colspan="9">
+        <div class="empty-state">
+          <div class="empty-icon">🏢</div>
+          <div class="empty-title">Klublar topilmadi</div>
+          <div class="empty-desc">Hali hech qanday klub qo'shilmagan. Birinchi klubni qo'shish bilan boshlang.</div>
+          <div class="empty-actions">
+            <button class="btn btn-primary" onclick="KA.openModal('addKlubModal')">+ Yangi klub qo'shish</button>
+          </div>
+        </div>
+      </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = page.map((k, i) => {
+        const filSoni = KA.filiallar.filter(f => f.klubId === k.id).length;
+        const av = KA.initials(k.nomi);
+        const bg = KA.color(k.nomi);
+        return `
+      <tr style="cursor:pointer;" onclick="viewKlubDetail('${k.id}')">
+        <td class="td-num">${start + i + 1}</td>
+        <td>
+          <div class="table-avatar">
+            <div class="avatar-circle" style="background:${bg}">${av}</div>
+            <span style="font-weight:600">${k.nomi}</span>
+          </div>
+        </td>
+        <td><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:12px">${k.slug || '—'}</code></td>
+        <td>${k.rahbar || '—'}</td>
+        <td>${k.telefon || '—'}</td>
+        <td><span style="font-weight:600;color:#2563eb">${filSoni}</span> ta</td>
+        <td>${KA.badge(k.holat || 'Faol')}</td>
+        <td>${KA.formatDate(k.sana || KA.today())}</td>
+        <td onclick="event.stopPropagation()">
+          <div class="table-actions">
+            <button class="action-btn" title="Filial qo'shish" onclick="openAddFilial('${k.id}')">＋</button>
+            <button class="action-btn edit" title="Tahrirlash" onclick="editKlub('${k.id}')">✏️</button>
+            <button class="action-btn delete" title="O'chirish" onclick="confirmDelete('${k.id}')">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `;
+      }).join('');
+    }
+
+    function viewKlubDetail(id) {
+      window.location.href = `klub-detail.html?id=${id}`;
+    }
+
+    function changePage(dir) {
+      currentPage += dir;
+      renderTable();
+    }
+
+    function saveKlub(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editKlubId').value;
+      const klub = {
+        id: editId || KA.uid(),
+        nomi: document.getElementById('klubNomi').value.trim(),
+        slug: document.getElementById('klubSlug').value.trim().toLowerCase(),
+        password: document.getElementById('klubPassword').value.trim(),
+        rahbar: document.getElementById('klubRahbar').value.trim(),
+        telefon: document.getElementById('klubTelefon').value.trim(),
+        viloyat: document.getElementById('klubViloyat').value,
+        holat: document.getElementById('klubHolat').value,
+        sana: KA.today()
+      };
+
+      let klublar = KA.klublar;
+      if (editId) {
+        klublar = klublar.map(k => k.id === editId ? { ...k, ...klub } : k);
+        KA.toast('Klub yangilandi', 'success');
+      } else {
+        klublar.push(klub);
+        KA.toast('Yangi klub qo\'shildi!', 'success');
+      }
+      KA.klublar = klublar;
+      KA.closeModal('addKlubModal');
+      renderTable();
+    }
+
+    function editKlub(id) {
+      const k = KA.klublar.find(k => k.id === id);
+      if (!k) return;
+      document.getElementById('klubModalTitle').textContent = 'Klubni tahrirlash';
+      document.getElementById('editKlubId').value = k.id;
+      document.getElementById('klubNomi').value = k.nomi || '';
+      document.getElementById('klubSlug').value = k.slug || '';
+      document.getElementById('klubPassword').value = k.password || '';
+      document.getElementById('klubRahbar').value = k.rahbar || '';
+      // Set phone number (it's already in the format 99-123-45-67)
+      document.getElementById('klubTelefon').value = k.telefon || '';
+      document.getElementById('klubViloyat').value = k.viloyat || '';
+      document.getElementById('klubHolat').value = k.holat || 'Faol';
+      KA.openModal('addKlubModal');
+    }
+
+    function openAddFilial(klubId) {
+      document.getElementById('filialKlubId').value = klubId;
+      document.getElementById('filialBoshlanish').value = KA.today();
+      KA.openModal('addFilialModal');
+    }
+
+    function saveFilial(e) {
+      e.preventDefault();
+      const filial = {
+        id: KA.uid(),
+        klubId: document.getElementById('filialKlubId').value,
+        nomi: document.getElementById('filialNomi').value.trim(),
+        manzil: document.getElementById('filialManzil').value.trim(),
+        admin: document.getElementById('filialAdmin').value.trim(),
+        tarifId: document.getElementById('filialTarif').value,
+        holat: document.getElementById('filialHolat').value,
+        boshlanish: document.getElementById('filialBoshlanish').value,
+        tugash: document.getElementById('filialTugash').value,
+        sana: KA.today()
+      };
+      KA.filiallar = [...KA.filiallar, filial];
+      KA.toast('Filial qo\'shildi!', 'success');
+      KA.closeModal('addFilialModal');
+      renderTable();
+    }
+
+    function confirmDelete(id) {
+      deleteTargetId = id;
+      KA.openModal('deleteModal');
+    }
+
+    document.getElementById('confirmDeleteBtn').onclick = function () {
+      if (!deleteTargetId) return;
+
+      // Find the klub being deleted to get its slug
+      const deletedKlub = KA.klublar.find(k => k.id === deleteTargetId);
+
+      // Delete the klub and its filiallar
+      KA.klublar = KA.klublar.filter(k => k.id !== deleteTargetId);
+      KA.filiallar = KA.filiallar.filter(f => f.klubId !== deleteTargetId);
+
+      // If this klub is currently logged in, clear the session
+      if (deletedKlub && deletedKlub.slug) {
+        const loggedInKlubId = localStorage.getItem('kivoGymKlubId');
+        if (loggedInKlubId === deletedKlub.slug) {
+          // Clear the login session
+          localStorage.removeItem('kivoGymLoggedIn');
+          localStorage.removeItem('kivoGymKlubId');
+          // Show notification that the logged-in klub was deleted
+          KA.toast('Ogohlantirish: O\'chirilgan klub tizimga kirgan edi. Login ma\'lumotlari tozalandi.', 'warning');
+        }
+      }
+
+      KA.toast('Klub o\'chirildi', 'warning');
+      KA.closeModal('deleteModal');
+      deleteTargetId = null;
+      renderTable();
+    };
+
+    document.querySelector('[onclick="KA.openModal(\'addKlubModal\')"]')?.addEventListener('click', () => {
+      document.getElementById('klubModalTitle').textContent = "Yangi klub qo'shish";
+      document.getElementById('editKlubId').value = '';
+      document.getElementById('klubNomi').value = '';
+      document.getElementById('klubSlug').value = '';
+      document.getElementById('klubPassword').value = '';
+      document.getElementById('klubRahbar').value = '';
+      document.getElementById('klubTelefon').value = '';
+      document.getElementById('klubViloyat').value = '';
+      document.getElementById('klubHolat').value = 'Faol';
+    });
+
+    populateViloyat();
+    populateTarif();
+    renderTable();
+
+    document.addEventListener('ka:ready', () => {
+      populateViloyat();
+      populateTarif();
+      renderTable();
+    });
+
+    // ═══ GLOBAL SEARCH ═══
+    const searchInput = document.getElementById('globalSearchInput');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
+    searchInput.addEventListener('input', function () {
+      clearTimeout(searchTimeout);
+      const query = this.value.trim();
+      if (query.length < 2) { searchResults.style.display = 'none'; return; }
+      searchTimeout = setTimeout(() => {
+        const results = KA.globalSearch(query);
+        if (!results || results.length === 0) {
+          searchResults.innerHTML = '<div class="search-empty"><div style="font-size:20px;margin-bottom:8px;">🔍</div><div style="font-size:13px;color:#64748b;">Hech narsa topilmadi</div></div>';
+        } else {
+          searchResults.innerHTML = results.map(r => `<a href="${r.link}" class="search-result-item"><div class="search-result-icon">${r.icon}</div><div class="search-result-content"><div class="search-result-title">${r.title}</div>${r.subtitle ? `<div class="search-result-subtitle">${r.subtitle}</div>` : ''}</div><div class="search-result-type">${r.type}</div></a>`).join('');
+        }
+        searchResults.style.display = 'block';
+      }, 300);
+    });
+    document.addEventListener('click', (e) => { if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.style.display = 'none'; });
+
+    // ═══ NOTIFICATIONS ═══
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const notificationBadge = document.getElementById('notificationBadge');
+    function renderNotifications() {
+      const notifications = KA.notifications;
+      const unreadCount = KA.getUnreadCount();
+      if (unreadCount > 0) { notificationBadge.textContent = unreadCount > 99 ? '99+' : unreadCount; notificationBadge.style.display = 'flex'; } else { notificationBadge.style.display = 'none'; }
+      if (!notifications || notifications.length === 0) {
+        notificationsDropdown.innerHTML = '<div class="notifications-header"><span class="notifications-title">Bildirishnomalar</span></div><div class="notifications-empty"><div style="font-size:32px;margin-bottom:12px;">🔔</div><div style="font-size:14px;font-weight:600;color:#475569;margin-bottom:4px;">Bildirishnomalar yo\'q</div><div style="font-size:12px;color:#94a3b8;">Hozircha yangi bildirishnomalar mavjud emas</div></div>';
+        return;
+      }
+      const notifTypeIcons = { info: '💡', success: '✅', warning: '⚠️', error: '❌' };
+      notificationsDropdown.innerHTML = `<div class="notifications-header"><span class="notifications-title">Bildirishnomalar</span>${unreadCount > 0 ? '<button class="notifications-mark-all" onclick="markAllAsRead()">Barchasini o\'qilgan qilish</button>' : ''}</div><div class="notifications-list">${notifications.map(n => `<div class="notification-item ${!n.read ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.link || ''}')"><div class="notification-icon">${notifTypeIcons[n.type] || '💡'}</div><div class="notification-content"><div class="notification-title">${n.title}</div><div class="notification-message">${n.message}</div><div class="notification-time">${KA.timeAgo(n.timestamp)}</div></div>${!n.read ? '<div class="notification-unread-dot"></div>' : ''}</div>`).join('')}</div><div class="notifications-footer"><button class="notifications-clear" onclick="clearAllNotifications()">Barchasini o'chirish</button></div>`;
+    }
+    notificationBtn.addEventListener('click', (e) => { e.stopPropagation(); const isVisible = notificationsDropdown.style.display === 'block'; notificationsDropdown.style.display = isVisible ? 'none' : 'block'; if (!isVisible) renderNotifications(); });
+    document.addEventListener('click', (e) => { if (!notificationBtn.contains(e.target) && !notificationsDropdown.contains(e.target)) notificationsDropdown.style.display = 'none'; });
+    function handleNotificationClick(id, link) { KA.markAsRead(id); renderNotifications(); if (link && link !== 'null' && link !== '') window.location.href = link; }
+    function markAllAsRead() { KA.markAllAsRead(); renderNotifications(); KA.toast('Barcha bildirishnomalar o\'qilgan deb belgilandi', 'success'); }
+    function clearAllNotifications() { if (confirm('Barcha bildirishnomalarni o\'chirmoqchimisiz?')) { KA.clearNotifications(); renderNotifications(); KA.toast('Barcha bildirishnomalar o\'chirildi', 'warning'); } }
+    renderNotifications();
+  </script>
+</body>
+
+</html>

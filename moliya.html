@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moliya - Kivo Club</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="moliya.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">💪</div>
+                    <div class="logo-text">
+                        <h1>Kivo Club</h1>
+                        <p>Admin paneli</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item" onclick="window.location.href='index.html'">
+                    <span class="nav-item-icon">📊</span><span>Boshqaruv paneli</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='customers.html'">
+                    <span class="nav-item-icon">👥</span><span>Mijozlar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='plans.html'">
+                    <span class="nav-item-icon">💰</span><span>Xizmatlar va Tariflar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='savdo.html'">
+                    <span class="nav-item-icon">🍹</span><span>Savdo (Bar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='inventory.html'">
+                    <span class="nav-item-icon">📦</span><span>Ombor (Mahsulotlar)</span>
+                </div>
+                <div class="nav-item active">
+                    <span class="nav-item-icon">📈</span><span>Moliya</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='sozlamalar.html'">
+                    <span class="nav-item-icon">⚙️</span><span>Sozlamalar</span>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">J</div>
+                    <div class="user-info">
+                        <h3>Jasur R.</h3>
+                        <p>Rahbar</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <div>
+                        <h1>Moliya va Hisobotlar</h1>
+                        <p>Daromad, xarajat va moliyaviy ko'rsatkichlar</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="date-filter">
+                        <button class="date-btn active" onclick="setPeriod('today')">Bugun</button>
+                        <button class="date-btn" onclick="setPeriod('week')">Hafta</button>
+                        <button class="date-btn" onclick="setPeriod('month')">Oy</button>
+                        <button class="date-btn" onclick="setPeriod('year')">Yil</button>
+                    </div>
+                    <div class="timer-badge">
+                        <span class="timer-icon">🕐</span>
+                        <span id="timer">00:00:00</span>
+                    </div>
+                    <button class="btn-primary" onclick="exportReport()">📄 Hisobot yuklab olish</button>
+                </div>
+            </header>
+
+            <div class="finance-content">
+                <!-- Revenue Stats -->
+                <div class="finance-stats">
+                    <div class="finance-stat-card green">
+                        <div class="fstat-icon">💵</div>
+                        <div class="fstat-info">
+                            <div class="fstat-label">Jami daromad</div>
+                            <div class="fstat-value" id="totalRevenue">0 UZS</div>
+                            <div class="fstat-sub" id="revenueGrowth">+0% o'tgan davrga nisbatan</div>
+                        </div>
+                    </div>
+                    <div class="finance-stat-card blue">
+                        <div class="fstat-icon">🎫</div>
+                        <div class="fstat-info">
+                            <div class="fstat-label">Abonement daromadi</div>
+                            <div class="fstat-value" id="subscriptionRevenue">0 UZS</div>
+                            <div class="fstat-sub" id="subscriptionCount">0 ta to'lov</div>
+                        </div>
+                    </div>
+                    <div class="finance-stat-card orange">
+                        <div class="fstat-icon">🍹</div>
+                        <div class="fstat-info">
+                            <div class="fstat-label">Bar daromadi</div>
+                            <div class="fstat-value" id="barRevenue">0 UZS</div>
+                            <div class="fstat-sub" id="barCount">0 ta sotuv</div>
+                        </div>
+                    </div>
+                    <div class="finance-stat-card purple">
+                        <div class="fstat-icon">📋</div>
+                        <div class="fstat-info">
+                            <div class="fstat-label">Jami operatsiyalar</div>
+                            <div class="fstat-value" id="totalTransactions">0</div>
+                            <div class="fstat-sub" id="avgTransaction">O'rtacha: 0 UZS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts row -->
+                <div class="finance-charts">
+                    <!-- Revenue breakdown -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Daromad taqsimoti</h3>
+                        </div>
+                        <div class="revenue-breakdown" id="revenueBreakdown">
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">
+                                    <span class="dot green-dot"></span>
+                                    <span>Abonementlar</span>
+                                </div>
+                                <div class="breakdown-bar-wrap">
+                                    <div class="breakdown-bar green-bar" id="subBar" style="width:0%"></div>
+                                </div>
+                                <span class="breakdown-pct" id="subPct">0%</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">
+                                    <span class="dot orange-dot"></span>
+                                    <span>Bar savdosi</span>
+                                </div>
+                                <div class="breakdown-bar-wrap">
+                                    <div class="breakdown-bar orange-bar" id="barBar" style="width:0%"></div>
+                                </div>
+                                <span class="breakdown-pct" id="barPct">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top customers -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Top mijozlar (to'lov bo'yicha)</h3>
+                        </div>
+                        <div id="topCustomersList" class="top-customers-list">
+                            <div class="empty-state-small">Ma'lumot yo'q</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="transactions-card">
+                    <div class="transactions-header">
+                        <h3>Barcha operatsiyalar</h3>
+                        <div class="transactions-search">
+                            <input type="text" placeholder="🔍 Qidirish..." id="txSearch"
+                                oninput="filterTransactions()">
+                            <select id="txTypeFilter" onchange="filterTransactions()">
+                                <option value="all">Barcha turlar</option>
+                                <option value="subscription">Abonement</option>
+                                <option value="bar">Bar savdosi</option>
+                            </select>
+                            <select id="txLimitFilter" onchange="filterTransactions()" title="Ko'rsatish soni">
+                                <option value="10">Oxirgi 10</option>
+                                <option value="50">Oxirgi 50</option>
+                                <option value="100">Oxirgi 100</option>
+                                <option value="all">Barchasi</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="transactions-table-wrap">
+                        <table class="transactions-table">
+                            <thead>
+                                <tr>
+                                    <th>SANA VA VAQT</th>
+                                    <th>XARID TURI</th>
+                                    <th>TO'LOV USULI</th>
+                                    <th>SUMMA</th>
+                                    <th>HOLAT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsBody">
+                                <tr>
+                                    <td colspan="5" class="empty-row">Hozircha operatsiyalar yo'q</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="txPagination" class="tx-pagination"></div>
+                </div>
+            </div>
+    </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script src="moliya.js"></script>
+    </div>
+</body>
+
+</html>

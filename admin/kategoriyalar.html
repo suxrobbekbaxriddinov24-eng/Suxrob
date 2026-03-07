@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kategoriyalar — Kivo Admin</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar" id="sidebarEl"></aside>
+        <div class="main-content">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <a href="dashboard.html" class="bc-item">Bosh sahifa</a>
+                    <span class="bc-sep">›</span>
+                    <span class="bc-item active">Kategoriyalar</span>
+                </div>
+                <div class="topbar-search"><svg class="search-icon" width="14" height="14" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg><input type="text" placeholder="Qidirish..." /></div>
+                <div class="topbar-actions"><button class="topbar-btn"><svg width="16" height="16" fill="none"
+                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg></button></div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Kategoriyalar</h1>
+                        <p class="page-subtitle">Klub turlari va kategoriyalarini boshqaring</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddKat()">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"
+                            viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Yangi kategoriya
+                    </button>
+                </div>
+
+                <!-- Filter -->
+                <div class="filter-bar">
+                    <div class="filter-search">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24" style="opacity:.4;flex-shrink:0">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input type="text" placeholder="Kategoriya nomi..." id="katSearch" oninput="renderTable()" />
+                    </div>
+                    <select class="filter-select" id="katStatusFilter" onchange="renderTable()">
+                        <option value="">Barcha holat</option>
+                        <option>Faol</option>
+                        <option>Nofaol</option>
+                        <option>Kutilmoqda</option>
+                    </select>
+                </div>
+
+                <!-- Cards grid -->
+                <div id="katGrid"
+                    style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:24px">
+                </div>
+
+                <!-- Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Barcha kategoriyalar</span>
+                        <span id="katCount" style="font-size:12px;color:#64748b"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Kategoriya</th>
+                                    <th>Klublar soni</th>
+                                    <th>Holat</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="katBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal-overlay" id="katModal">
+        <div class="modal" style="max-width:440px">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-title-icon">📁</div><span id="katModalTitle">Yangi kategoriya</span>
+                </div>
+                <button class="modal-close" onclick="KA.closeModal('katModal')">×</button>
+            </div>
+            <form onsubmit="saveKat(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="editKatId" />
+                    <div class="form-group">
+                        <label class="form-label">Kategoriya nomi *</label>
+                        <input type="text" class="form-input" id="katNomi" placeholder="masalan: Sport zallari"
+                            required />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Icon (emoji)</label>
+                            <input type="text" class="form-input" id="katIcon" placeholder="🏋️" maxlength="4"
+                                style="font-size:20px;text-align:center" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Holat</label>
+                            <select class="form-select" id="katHolat">
+                                <option>Faol</option>
+                                <option>Nofaol</option>
+                                <option>Kutilmoqda</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tavsif</label>
+                        <textarea class="form-input" id="katTavsif" placeholder="Qisqacha tavsif..." rows="2"
+                            style="resize:vertical"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="KA.closeModal('katModal')">Bekor
+                        qilish</button>
+                    <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirm -->
+    <div class="modal-overlay" id="deleteKatModal">
+        <div class="modal" style="max-width:360px">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-title-icon">⚠️</div>O'chirishni tasdiqlang
+                </div><button class="modal-close" onclick="KA.closeModal('deleteKatModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="color:#475569;font-size:14px">Bu kategoriyani o'chirishni tasdiqlaysizmi?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="KA.closeModal('deleteKatModal')">Bekor qilish</button>
+                <button class="btn btn-danger" id="confirmKatDelete">O'chirish</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        KA.requireAuth();
+        let deleteTargetId = null;
+
+        function getFiltered() {
+            const q = document.getElementById('katSearch').value.toLowerCase();
+            const st = document.getElementById('katStatusFilter').value;
+            return KA.kategoriyalar.filter(k => {
+                const matchQ = !q || k.nomi?.toLowerCase().includes(q);
+                const matchSt = !st || k.holat === st;
+                return matchQ && matchSt;
+            });
+        }
+
+        function renderGrid() {
+            const kats = KA.kategoriyalar;
+            const colors = { 'Faol': '#10b981', 'Nofaol': '#94a3b8', 'Kutilmoqda': '#f59e0b' };
+            document.getElementById('katGrid').innerHTML = kats.map(k => `
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;cursor:pointer;transition:box-shadow .15s" onmouseenter="this.style.boxShadow='0 4px 16px rgba(0,0,0,.08)'" onmouseleave="this.style.boxShadow='none'">
+      <div style="font-size:36px;margin-bottom:12px">${k.icon || '📁'}</div>
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px">${k.nomi}</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:12px">${k.tavsif || ''}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;font-weight:600;color:${colors[k.holat] || '#64748b'}">${k.holat || 'Faol'}</span>
+        <div style="display:flex;gap:6px">
+          <button class="action-btn edit" onclick="editKat('${k.id}')" style="width:28px;height:28px" title="Tahrirlash">✏️</button>
+          <button class="action-btn delete" onclick="confirmDelete('${k.id}')" style="width:28px;height:28px" title="O'chirish">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join('') || '<div style="color:#94a3b8;text-align:center;padding:24px">Kategoriyalar yo\'q</div>';
+        }
+
+        function renderTable() {
+            const filtered = getFiltered();
+            document.getElementById('katCount').textContent = `${filtered.length} ta kategoriya`;
+            const tbody = document.getElementById('katBody');
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">
+      <div class="empty-icon">📁</div>
+      <div class="empty-title">Kategoriyalar topilmadi</div>
+      <div class="empty-desc">Hali hech qanday kategoriya qo'shilmagan</div>
+      <button class="btn btn-primary" onclick="openAddKat()">+ Yangi kategoriya</button>
+    </div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((k, i) => {
+                const klubSoni = KA.klublar.filter(kl => kl.kategoriya === k.nomi || kl.kategoriyaId === k.id).length;
+                return `
+      <tr>
+        <td class="td-num">${i + 1}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:24px">${k.icon || '📁'}</span>
+            <div>
+              <div style="font-weight:600">${k.nomi}</div>
+              ${k.tavsif ? `<div style="font-size:12px;color:#64748b">${k.tavsif}</div>` : ''}
+            </div>
+          </div>
+        </td>
+        <td><span style="font-weight:600;color:#2563eb">${klubSoni}</span> ta klub</td>
+        <td>${KA.badge(k.holat || 'Faol')}</td>
+        <td><div class="table-actions">
+          <button class="action-btn edit" onclick="editKat('${k.id}')" title="Tahrirlash">✏️</button>
+          <button class="action-btn delete" onclick="confirmDelete('${k.id}')" title="O'chirish">🗑️</button>
+        </div></td>
+      </tr>
+    `;
+            }).join('');
+        }
+
+        function openAddKat() {
+            document.getElementById('katModalTitle').textContent = "Yangi kategoriya";
+            document.getElementById('editKatId').value = '';
+            document.getElementById('katNomi').value = '';
+            document.getElementById('katIcon').value = '';
+            document.getElementById('katHolat').value = 'Faol';
+            const tavsifEl = document.getElementById('katTavsif');
+            if (tavsifEl) tavsifEl.value = '';
+            KA.openModal('katModal');
+        }
+
+        function editKat(id) {
+            const k = KA.kategoriyalar.find(k => k.id === id);
+            if (!k) return;
+            document.getElementById('katModalTitle').textContent = 'Kategoriyani tahrirlash';
+            document.getElementById('editKatId').value = k.id;
+            document.getElementById('katNomi').value = k.nomi || '';
+            document.getElementById('katIcon').value = k.icon || '';
+            document.getElementById('katHolat').value = k.holat || 'Faol';
+            document.getElementById('katTavsif').value = k.tavsif || '';
+            KA.openModal('katModal');
+        }
+
+        function saveKat(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editKatId').value;
+            const kat = {
+                id: editId || KA.uid(),
+                nomi: document.getElementById('katNomi').value.trim(),
+                icon: document.getElementById('katIcon').value.trim() || '📁',
+                holat: document.getElementById('katHolat').value,
+                tavsif: document.getElementById('katTavsif').value.trim()
+            };
+            let kats = KA.kategoriyalar;
+            if (editId) {
+                kats = kats.map(k => k.id === editId ? { ...k, ...kat } : k);
+                KA.toast('Kategoriya yangilandi', 'success');
+            } else {
+                kats.push(kat);
+                KA.toast("Yangi kategoriya qo'shildi!", 'success');
+            }
+            KA.kategoriyalar = kats;
+            KA.closeModal('katModal');
+            renderGrid();
+            renderTable();
+        }
+
+        function confirmDelete(id) {
+            deleteTargetId = id;
+            KA.openModal('deleteKatModal');
+        }
+
+        document.getElementById('confirmKatDelete').onclick = function () {
+            KA.kategoriyalar = KA.kategoriyalar.filter(k => k.id !== deleteTargetId);
+            KA.toast("Kategoriya o'chirildi", 'warning');
+            KA.closeModal('deleteKatModal');
+            deleteTargetId = null;
+            renderGrid();
+            renderTable();
+        };
+
+        renderGrid();
+        renderTable();
+    </script>
+</body>
+
+</html>

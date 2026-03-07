@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirish — Kivo Club</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0a0a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Animated background glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 40%, rgba(0, 255, 136, 0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 60%, rgba(0, 200, 100, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .login-card {
+      background: #111111;
+      border: 1px solid #1e1e1e;
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.6), 0 0 120px rgba(0, 255, 136, 0.03);
+      position: relative;
+    }
+
+    /* Top green glow line */
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #00ff88, transparent);
+      border-radius: 50%;
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .login-logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #00ff88, #00cc66);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+    }
+
+    .login-logo-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .login-logo-sub {
+      font-size: 12px;
+      color: #00ff88;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .login-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+      font-size: 13.5px;
+      color: #555;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #888;
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #333;
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 12px 11px 40px;
+      background: #0d0d0d;
+      border: 1px solid #222;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .form-input::placeholder {
+      color: #333;
+    }
+
+    .form-input:focus {
+      border-color: #00ff88;
+      box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.1);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #444;
+      font-size: 14px;
+      padding: 2px;
+    }
+
+    .toggle-pass:hover {
+      color: #00ff88;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #00ff88, #00cc66);
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 20px rgba(0, 255, 136, 0.25);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 30px rgba(0, 255, 136, 0.35);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .login-error {
+      background: rgba(255, 68, 68, 0.1);
+      border: 1px solid rgba(255, 68, 68, 0.3);
+      color: #ff6666;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .login-hint {
+      text-align: center;
+      font-size: 12px;
+      color: #2a2a2a;
+      margin-top: 20px;
+    }
+
+    .login-hint span {
+      color: #00ff88;
+      opacity: 0.5;
+    }
+
+    /* Shake animation on error */
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20%,
+      60% {
+        transform: translateX(-6px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(6px);
+      }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    .login-type-btn {
+      flex: 1;
+      padding: 12px;
+      background: #0d0d0d;
+      border: 1px solid #222;
+      border-radius: 10px;
+      color: #666;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .login-type-btn:hover {
+      border-color: #333;
+      background: #151515;
+    }
+
+    .login-type-btn.active {
+      border-color: #00ff88;
+      background: rgba(0, 255, 136, 0.05);
+      color: #00ff88;
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: #444;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-card" id="loginCard">
+    <div class="login-logo">
+      <div class="login-logo-icon">💪</div>
+      <div>
+        <div class="login-logo-name">Kivo Club</div>
+        <div class="login-logo-sub">Boshqaruv Tizimi</div>
+      </div>
+    </div>
+
+    <h1 class="login-title">Xush kelibsiz!</h1>
+    <p class="login-subtitle">Tizimga kirish uchun parolingizni kiriting.</p>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Kirish turi</label>
+        <div style="display:flex;gap:12px;">
+          <button type="button" class="login-type-btn active" id="rahbarBtn" onclick="switchLoginType('rahbar')">
+            <span style="font-size:20px;">👔</span>
+            <span>Rahbar</span>
+          </button>
+          <button type="button" class="login-type-btn" id="xodimBtn" onclick="switchLoginType('xodim')">
+            <span style="font-size:20px;">👤</span>
+            <span>Xodim</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="rahbarFields">
+        <div class="form-group">
+          <label class="form-label">Klub ID (login)</label>
+          <div class="input-wrap">
+            <span class="input-icon">🏢</span>
+            <input type="text" id="clubIdInput" class="form-input" placeholder="admin" autofocus />
+          </div>
+          <div class="hint-text">Super admin tomonidan berilgan Klub ID</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Parol</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="passwordInput" class="form-input" placeholder="Parolni kiriting..." autocomplete="current-password" />
+            <button type="button" class="toggle-pass" id="togglePass" onclick="togglePassword()">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="xodimFields" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Foydalanuvchi nomi</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="usernameInput" class="form-input" placeholder="aziz" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Parol</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="staffPasswordInput" class="form-input" placeholder="Parolni kiriting..." autocomplete="current-password" />
+            <button type="button" class="toggle-pass" id="toggleStaffPass" onclick="toggleStaffPassword()">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">Kirish</button>
+
+      <div class="login-error" id="loginError">
+        ❌ Noto'g'ri ma'lumotlar.
+      </div>
+    </form>
+
+    <p class="login-hint">Standart parol: <span>admin123</span></p>
+  </div>
+
+  <script>
+    // If already authenticated, go to dashboard
+    if (localStorage.getItem('kivoGymLoggedIn')) {
+      window.location.href = 'index.html';
+    }
+
+    let attempts = 0;
+    let currentLoginType = 'rahbar'; // 'rahbar' or 'xodim'
+
+    function switchLoginType(type) {
+      currentLoginType = type;
+      const rahbarBtn = document.getElementById('rahbarBtn');
+      const xodimBtn = document.getElementById('xodimBtn');
+      const rahbarFields = document.getElementById('rahbarFields');
+      const xodimFields = document.getElementById('xodimFields');
+
+      if (type === 'rahbar') {
+        rahbarBtn.classList.add('active');
+        xodimBtn.classList.remove('active');
+        rahbarFields.style.display = 'block';
+        xodimFields.style.display = 'none';
+        document.getElementById('clubIdInput').focus();
+      } else {
+        xodimBtn.classList.add('active');
+        rahbarBtn.classList.remove('active');
+        xodimFields.style.display = 'block';
+        rahbarFields.style.display = 'none';
+        document.getElementById('usernameInput').focus();
+      }
+    }
+
+    function togglePassword() {
+      const inp = document.getElementById('passwordInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function toggleStaffPassword() {
+      const inp = document.getElementById('staffPasswordInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const errorEl = document.getElementById('loginError');
+      const card = document.getElementById('loginCard');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Tekshirilmoqda...';
+
+      let adminData = null;
+      try {
+        const adminDataRaw = localStorage.getItem('kivoAdminData');
+        adminData = adminDataRaw ? JSON.parse(adminDataRaw) : null;
+      } catch (e) {
+        console.error('Failed to parse admin data', e);
+      }
+
+      // ═══ RAHBAR (Director) LOGIN ═══
+      if (currentLoginType === 'rahbar') {
+        const clubId = document.getElementById('clubIdInput').value.trim().toLowerCase();
+        const password = document.getElementById('passwordInput').value.trim();
+
+        const club = (adminData && Array.isArray(adminData.clubs))
+          ? adminData.clubs.find(c => c.slug === clubId)
+          : null;
+
+        if (club && club.password === password) {
+          localStorage.setItem('kivoGymLoggedIn', '1');
+          localStorage.setItem('kivoGymKlubId', clubId);
+          localStorage.setItem('kivoGymUserType', 'rahbar');
+          localStorage.setItem('kivoGymAdminName', club.rahbar || 'Rahbar');
+          localStorage.setItem('kivoGymAdminRole', 'Rahbar');
+          localStorage.removeItem('kivoGymAdminId');
+          btn.textContent = '✅ Kirish...';
+          setTimeout(() => window.location.href = 'index.html', 500);
+          return;
+        }
+
+        // Special case for legacy/default access if no clubs defined or club is 'admin'
+        if (clubId === 'admin' && password === 'admin123') {
+          localStorage.setItem('kivoGymLoggedIn', '1');
+          localStorage.setItem('kivoGymKlubId', 'admin');
+          localStorage.setItem('kivoGymUserType', 'rahbar');
+          localStorage.setItem('kivoGymAdminName', 'Jasur R.');
+          localStorage.setItem('kivoGymAdminRole', 'Rahbar');
+          localStorage.removeItem('kivoGymAdminId');
+          btn.textContent = '✅ Kirish...';
+          setTimeout(() => window.location.href = 'index.html', 500);
+          return;
+        }
+
+        // Wrong credentials
+        attempts++;
+        errorEl.textContent = '❌ Noto\'g\'ri Klub ID yoki parol.';
+        errorEl.style.display = 'block';
+        card.classList.add('shake');
+        document.getElementById('passwordInput').value = '';
+      }
+      // ═══ XODIM (Staff) LOGIN ═══
+      else if (currentLoginType === 'xodim') {
+        const username = document.getElementById('usernameInput').value.trim().toLowerCase();
+        const password = document.getElementById('staffPasswordInput').value.trim();
+
+        const agent = (adminData && Array.isArray(adminData.agents))
+          ? adminData.agents.find(a => a.username === username && a.password === password && a.holat === 'Faol')
+          : null;
+
+        if (agent) {
+          // Get the club this agent belongs to
+          const club = adminData.clubs.find(c => c.id === agent.klubId);
+          if (club) {
+            localStorage.setItem('kivoGymLoggedIn', '1');
+            localStorage.setItem('kivoGymKlubId', club.slug);
+            localStorage.setItem('kivoGymUserType', 'xodim');
+            localStorage.setItem('kivoGymAdminId', agent.id);
+            localStorage.setItem('kivoGymAdminName', agent.ism);
+            localStorage.setItem('kivoGymAdminRole', agent.rol);
+            btn.textContent = '✅ Kirish...';
+            setTimeout(() => window.location.href = 'index.html', 500);
+            return;
+          }
+        }
+
+        // Wrong credentials
+        attempts++;
+        errorEl.textContent = '❌ Noto\'g\'ri foydalanuvchi nomi yoki parol.';
+        errorEl.style.display = 'block';
+        card.classList.add('shake');
+        document.getElementById('staffPasswordInput').value = '';
+      }
+
+      setTimeout(() => { card.classList.remove('shake'); errorEl.style.display = 'none'; }, 3000);
+
+      if (attempts >= 5) {
+        btn.textContent = '⏳ 10 soniya kuting...';
+        setTimeout(() => { btn.disabled = false; btn.textContent = 'Kirish'; attempts = 0; }, 10000);
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Kirish';
+      }
+    });
+  </script>
+</body>
+
+</html>

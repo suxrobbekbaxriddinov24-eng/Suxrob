@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Valyuta — Kivo Admin</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar" id="sidebarEl"></aside>
+        <div class="main-content">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <a href="dashboard.html" class="bc-item">Bosh sahifa</a>
+                    <span class="bc-sep">›</span>
+                    <span class="bc-item active">Valyuta boshqaruvi</span>
+                </div>
+                <div class="topbar-search"><svg class="search-icon" width="14" height="14" fill="none"
+                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg><input type="text" placeholder="Qidirish..." /></div>
+                <div class="topbar-actions"><button class="topbar-btn"><svg width="16" height="16" fill="none"
+                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg></button></div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Valyuta boshqaruvi</h1>
+                        <p class="page-subtitle">Valyutalar va kurs ma'lumotlarini yangilang</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddValyuta()">
+                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"
+                            viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Yangi valyuta
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid" style="margin-bottom:24px">
+                    <div class="stat-card" style="padding:20px">
+                        <div class="stat-icon blue">💱</div>
+                        <div>
+                            <div class="stat-value" id="totalValyuta">0</div>
+                            <div class="stat-label">Jami valyutalar</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="padding:20px">
+                        <div class="stat-icon green">⭐</div>
+                        <div>
+                            <div class="stat-value" id="asosiyValyuta">—</div>
+                            <div class="stat-label">Asosiy valyuta</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="padding:20px">
+                        <div class="stat-icon orange">📅</div>
+                        <div>
+                            <div class="stat-value" id="kursYangilangan" style="font-size:16px">—</div>
+                            <div class="stat-label">So'nggi yangilanish</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Barcha valyutalar</span>
+                        <span id="valyutaCount" style="font-size:12px;color:#64748b"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Valyuta nomi</th>
+                                    <th>Kod</th>
+                                    <th>Belgi</th>
+                                    <th>Kurs (UZS)</th>
+                                    <th>Asosiy</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="valyutaBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Valyuta Modal -->
+    <div class="modal-overlay" id="valyutaModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-title-icon">💱</div><span id="valyutaModalTitle">Yangi valyuta qo'shish</span>
+                </div>
+                <button class="modal-close" onclick="KA.closeModal('valyutaModal')">×</button>
+            </div>
+            <form onsubmit="saveValyuta(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="editValyutaId" />
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Valyuta nomi *</label>
+                            <input type="text" class="form-input" id="valyutaNomi" placeholder="masalan: AQSH Dollari"
+                                required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Kod *</label>
+                            <input type="text" class="form-input" id="valyutaKodi" placeholder="USD" maxlength="5"
+                                required />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Belgi *</label>
+                            <input type="text" class="form-input" id="valyutaBelgi" placeholder="$" maxlength="4"
+                                required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Kurs (UZS) *</label>
+                            <input type="number" class="form-input" id="valyutaKurs" placeholder="12650" min="0"
+                                step="any" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-item" style="gap:10px;cursor:pointer">
+                            <input type="checkbox" id="valyutaAsosiy" />
+                            <span style="font-weight:600">Asosiy valyuta sifatida belgilash</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="KA.closeModal('valyutaModal')">Bekor
+                        qilish</button>
+                    <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirm -->
+    <div class="modal-overlay" id="deleteValyutaModal">
+        <div class="modal" style="max-width:360px">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="modal-title-icon">⚠️</div>O'chirishni tasdiqlang
+                </div><button class="modal-close" onclick="KA.closeModal('deleteValyutaModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="color:#475569;font-size:14px">Bu valyutani o'chirishni tasdiqlaysizmi?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="KA.closeModal('deleteValyutaModal')">Bekor qilish</button>
+                <button class="btn btn-danger" id="confirmValyutaDelete">O'chirish</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <script src="app.js"></script>
+    <script>
+        KA.requireAuth();
+        let deleteTargetId = null;
+
+        function renderStats() {
+            const valyutalar = KA.valyutalar;
+            document.getElementById('totalValyuta').textContent = valyutalar.length;
+            const asosiy = valyutalar.find(v => v.asosiy);
+            document.getElementById('asosiyValyuta').textContent = asosiy ? `${asosiy.belgi} ${asosiy.kodi}` : '—';
+            document.getElementById('kursYangilangan').textContent = KA.formatDate(KA.today());
+            document.getElementById('valyutaCount').textContent = `${valyutalar.length} ta valyuta`;
+        }
+
+        function renderTable() {
+            const valyutalar = KA.valyutalar;
+            const tbody = document.getElementById('valyutaBody');
+
+            if (!valyutalar.length) {
+                tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+      <div class="empty-icon">💱</div>
+      <div class="empty-title">Valyutalar topilmadi</div>
+      <div class="empty-desc">Hali hech qanday valyuta qo'shilmagan</div>
+      <button class="btn btn-primary" onclick="openAddValyuta()">+ Yangi valyuta</button>
+    </div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = valyutalar.map((v, i) => `
+    <tr>
+      <td class="td-num">${i + 1}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:8px;background:${KA.color(v.kodi)};display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px">${v.belgi || v.kodi[0]}</div>
+          <span style="font-weight:600">${v.nomi}</span>
+        </div>
+      </td>
+      <td><span class="badge badge-info" style="font-family:monospace;font-size:13px">${v.kodi}</span></td>
+      <td style="font-size:18px;font-weight:700">${v.belgi}</td>
+      <td style="font-weight:600;color:#2563eb">${KA.num(v.kurs)} so'm</td>
+      <td>${v.asosiy ? '<span class="badge badge-success badge-dot">Asosiy</span>' : '<span style="color:#94a3b8;font-size:13px">—</span>'}</td>
+      <td><div class="table-actions">
+        <button class="action-btn edit" onclick="editValyuta('${v.id}')" title="Tahrirlash">✏️</button>
+        ${!v.asosiy ? `<button class="action-btn delete" onclick="confirmDelete('${v.id}')" title="O'chirish">🗑️</button>` : ''}
+      </div></td>
+    </tr>
+  `).join('');
+        }
+
+        function openAddValyuta() {
+            document.getElementById('valyutaModalTitle').textContent = "Yangi valyuta qo'shish";
+            document.getElementById('editValyutaId').value = '';
+            document.getElementById('valyutaAsosiy').checked = false;
+            KA.openModal('valyutaModal');
+        }
+
+        function editValyuta(id) {
+            const v = KA.valyutalar.find(v => v.id === id);
+            if (!v) return;
+            document.getElementById('valyutaModalTitle').textContent = 'Valyutani tahrirlash';
+            document.getElementById('editValyutaId').value = v.id;
+            document.getElementById('valyutaNomi').value = v.nomi || '';
+            document.getElementById('valyutaKodi').value = v.kodi || '';
+            document.getElementById('valyutaBelgi').value = v.belgi || '';
+            document.getElementById('valyutaKurs').value = v.kurs || '';
+            document.getElementById('valyutaAsosiy').checked = !!v.asosiy;
+            KA.openModal('valyutaModal');
+        }
+
+        function saveValyuta(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editValyutaId').value;
+            const isAsosiy = document.getElementById('valyutaAsosiy').checked;
+            let valyutalar = KA.valyutalar;
+
+            // If setting as primary, unset others
+            if (isAsosiy) {
+                valyutalar = valyutalar.map(v => ({ ...v, asosiy: false }));
+            }
+
+            const valyuta = {
+                id: editId || KA.uid(),
+                nomi: document.getElementById('valyutaNomi').value.trim(),
+                kodi: document.getElementById('valyutaKodi').value.trim().toUpperCase(),
+                belgi: document.getElementById('valyutaBelgi').value.trim(),
+                kurs: Number(document.getElementById('valyutaKurs').value),
+                asosiy: isAsosiy
+            };
+
+            if (editId) {
+                valyutalar = valyutalar.map(v => v.id === editId ? { ...v, ...valyuta } : v);
+                KA.toast('Valyuta yangilandi', 'success');
+            } else {
+                valyutalar.push(valyuta);
+                KA.toast("Yangi valyuta qo'shildi!", 'success');
+            }
+            KA.valyutalar = valyutalar;
+            KA.closeModal('valyutaModal');
+            renderStats();
+            renderTable();
+        }
+
+        function confirmDelete(id) {
+            deleteTargetId = id;
+            KA.openModal('deleteValyutaModal');
+        }
+
+        document.getElementById('confirmValyutaDelete').onclick = function () {
+            KA.valyutalar = KA.valyutalar.filter(v => v.id !== deleteTargetId);
+            KA.toast("Valyuta o'chirildi", 'warning');
+            KA.closeModal('deleteValyutaModal');
+            deleteTargetId = null;
+            renderStats();
+            renderTable();
+        };
+
+        renderStats();
+        renderTable();
+    </script>
+</body>
+
+</html>

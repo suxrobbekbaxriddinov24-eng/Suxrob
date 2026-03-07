@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rollar va Ruxsatlar — Kivo Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Role Editor View */
+    .role-editor { display: none; }
+    .role-editor.active { display: block; }
+    .role-list-view.hidden { display: none; }
+
+    .role-editor-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .role-editor-header .breadcrumb { font-size: 13px; color: #64748b; }
+    .role-editor-header .breadcrumb a { color: #2563eb; text-decoration: none; }
+    .role-editor-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 20px; font-weight: 700; color: #1e293b; margin-top: 4px;
+    }
+    .role-editor-actions { display: flex; gap: 10px; }
+
+    .role-editor-grid {
+      display: grid; grid-template-columns: 320px 1fr; gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Panel */
+    .role-info-panel {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;
+    }
+    .role-info-panel .panel-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 18px;
+    }
+    .role-info-panel .form-group { margin-bottom: 16px; }
+    .role-info-panel .form-label { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; display: block; }
+    .role-info-panel .form-input,
+    .role-info-panel .form-textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 8px;
+      font-size: 13.5px; color: #1e293b; background: #fff; box-sizing: border-box;
+    }
+    .role-info-panel .form-textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+    .role-info-panel .form-input:focus,
+    .role-info-panel .form-textarea:focus { border-color: #2563eb; outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-top: 1px solid #f1f5f9; margin-top: 8px;
+    }
+    .toggle-row span { font-size: 13px; color: #374151; font-weight: 500; }
+
+    .info-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+      padding: 14px; margin-top: 20px;
+    }
+    .info-box-title {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 700; color: #1e40af; margin-bottom: 6px;
+    }
+    .info-box p { font-size: 12px; color: #1e40af; line-height: 1.6; margin: 0; }
+
+    /* Right Panel - Permissions */
+    .perm-panel {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px;
+    }
+    .perm-panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .perm-panel-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 15px; font-weight: 700; color: #1e293b;
+    }
+    .perm-actions { display: flex; gap: 8px; }
+    .perm-actions button {
+      padding: 6px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid #e2e8f0; background: #fff; color: #374151;
+      transition: all .15s;
+    }
+    .perm-actions button:hover { background: #f1f5f9; }
+    .perm-actions button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .perm-module-row {
+      display: flex; align-items: center; padding: 14px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .perm-module-row:last-child { border-bottom: none; }
+    .perm-module-info {
+      display: flex; align-items: center; gap: 12px; min-width: 200px; flex: 1;
+    }
+    .perm-module-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .perm-module-name { font-size: 13.5px; font-weight: 600; color: #1e293b; }
+    .perm-module-desc { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+    .perm-checks {
+      display: flex; gap: 0; align-items: center;
+    }
+    .perm-checks label {
+      display: flex; align-items: center; justify-content: center;
+      width: 90px; cursor: pointer;
+    }
+    .perm-checks input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer;
+    }
+
+    .perm-header-row {
+      display: flex; align-items: center; padding: 10px 0;
+      border-bottom: 2px solid #e2e8f0; margin-bottom: 4px;
+    }
+    .perm-header-row .perm-module-info {
+      font-size: 11px; font-weight: 700; color: #64748b;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .perm-header-row .perm-checks span {
+      display: flex; align-items: center; justify-content: center;
+      width: 90px; font-size: 11px; font-weight: 700;
+      color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    .perm-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 14px; border-top: 1px solid #e2e8f0; margin-top: 8px;
+    }
+    .perm-footer-info { font-size: 12.5px; color: #64748b; }
+    .perm-footer-legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: #64748b; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .legend-dot.off { background: #e2e8f0; }
+    .legend-dot.on { background: #2563eb; }
+
+    /* System role cards */
+    .system-role-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 20px; position: relative; transition: box-shadow .15s;
+    }
+    .system-role-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .system-role-badge {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 11px; font-weight: 600; padding: 3px 10px;
+      border-radius: 20px; background: #f1f5f9; color: #64748b;
+    }
+    .system-role-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 12px;
+    }
+    .system-role-name { font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+    .system-role-desc { font-size: 12.5px; color: #64748b; line-height: 1.5; margin-bottom: 14px; }
+    .system-role-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 1px solid #f1f5f9;
+    }
+    .system-role-count { font-size: 12px; color: #2563eb; }
+    .system-role-link { font-size: 12.5px; color: #2563eb; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+    .section-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .role-editor-grid { grid-template-columns: 1fr; }
+      .perm-checks label, .perm-header-row .perm-checks span { width: 60px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebarEl"></aside>
+    <div class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="dashboard.html" class="bc-item">Bosh sahifa</a>
+          <span class="bc-sep">›</span>
+          <span class="bc-item active">Rollar va ruxsatlar</span>
+        </div>
+        <div class="topbar-search">
+          <svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <input type="text" placeholder="Qidirish..." />
+        </div>
+        <div class="topbar-actions">
+          <button class="topbar-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ═══════════ MAIN LIST VIEW ═══════════ -->
+      <main class="page-content role-list-view" id="roleListView">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Rollarni boshqarish</h1>
+            <p class="page-subtitle">Foydalanuvchi rollari va huquqlarini boshqaring</p>
+          </div>
+          <button class="btn btn-primary" onclick="openRoleEditor()">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            Rol yaratish
+          </button>
+        </div>
+
+        <!-- Tizim rollari -->
+        <div class="section-title">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Tizim rollari
+        </div>
+        <div class="role-cards">
+          <div class="system-role-card">
+            <div class="system-role-badge">O'zgarmas</div>
+            <div class="system-role-icon" style="background:#eff6ff">
+              <svg width="22" height="22" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="system-role-name">Super Admin</div>
+            <div class="system-role-desc">Barcha tizim sozlamalari, foydalanuvchilarni boshqarish, klublar, filiallar, moliya, agentlar, tariflar va rollarni to'liq nazorat qilish huquqiga ega</div>
+            <div class="system-role-footer">
+              <span class="system-role-count" id="superAdminCount">0 Foydalanuvchi biriktirilgan</span>
+              <span class="system-role-link" onclick="showSystemRoleDetails('Super Admin')">Tafsilotlar</span>
+            </div>
+          </div>
+          <div class="system-role-card">
+            <div class="system-role-badge">O'zgarmas</div>
+            <div class="system-role-icon" style="background:#f0fdf4">
+              <svg width="22" height="22" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div class="system-role-name">Kuzatuvchi (Viewer)</div>
+            <div class="system-role-desc">Boshqaruv paneli hisobotlari va ommaviy ma'lumotlar ro'yxatiga faqat ko'rish huquqi. Hech qanday o'zgartirish, yaratish yoki o'chirish imkoniyati yo'q</div>
+            <div class="system-role-footer">
+              <span class="system-role-count" id="viewerCount">0 Foydalanuvchi biriktirilgan</span>
+              <span class="system-role-link" onclick="showSystemRoleDetails('Kuzatuvchi')">Tafsilotlar</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Maxsus rollar -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;margin-top:8px">
+          <div class="section-title" style="margin-bottom:0">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            Maxsus rollar
+          </div>
+          <div class="filter-search" style="max-width:240px">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="opacity:.4;flex-shrink:0"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+            <input type="text" placeholder="Rollarni qidirish..." id="rolSearch" oninput="renderTable()" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th style="text-align:left">Rol nomi</th>
+                  <th>Tavsif</th>
+                  <th>Huquqlar soni</th>
+                  <th>So'nggi o'zgarish</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="rollarBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span class="page-info" id="rolCount">Jami 0 ta maxsus rol</span>
+            <div class="page-btns">
+              <button class="page-btn" id="prevBtn" onclick="changePage(-1)" disabled>‹</button>
+              <button class="page-btn" id="nextBtn" onclick="changePage(1)" disabled>›</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ═══════════ ROLE EDITOR VIEW ═══════════ -->
+      <main class="page-content role-editor" id="roleEditorView">
+        <div class="role-editor-header">
+          <div>
+            <div class="breadcrumb" style="margin-bottom:4px">
+              <a href="#" onclick="closeRoleEditor();return false" class="bc-item">Rollar va ruxsatlar</a>
+              <span class="bc-sep">›</span>
+              <span class="bc-item active" id="editorBreadcrumb">Yangi rol yaratish</span>
+            </div>
+            <div class="role-editor-title">
+              <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span id="editorTitle">Agent roli sozlamalari</span>
+            </div>
+          </div>
+          <div class="role-editor-actions">
+            <button class="btn btn-secondary" onclick="closeRoleEditor()">Bekor qilish</button>
+            <button class="btn btn-primary" onclick="saveRole()">💾 Saqlash</button>
+          </div>
+        </div>
+
+        <input type="hidden" id="editRolId" />
+
+        <div class="role-editor-grid">
+          <!-- Left: General Info -->
+          <div>
+            <div class="role-info-panel">
+              <div class="panel-title">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Umumiy ma'lumot
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Rol nomi</label>
+                <input type="text" class="form-input" id="rolNomi" placeholder="masalan: Agent" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Tavsif</label>
+                <textarea class="form-textarea" id="rolTavsif" rows="4" placeholder="Bu rolning vazifalari haqida..."></textarea>
+              </div>
+
+              <div class="toggle-row">
+                <span>Faol statusi</span>
+                <label class="toggle">
+                  <input type="checkbox" id="rolFaol" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-box-title">
+                <svg width="14" height="14" fill="none" stroke="#1e40af" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Ruxsatlar haqida
+              </div>
+              <p>Belgilangan katakchalar foydalanuvchiga tegishli modulda amal bajarish huquqini beradi. "Ko'rish" huquqi belgilanmasa, boshqa huquqlar ishlamasligi mumkin.</p>
+            </div>
+          </div>
+
+          <!-- Right: Permissions Matrix -->
+          <div class="perm-panel">
+            <div class="perm-panel-header">
+              <div class="perm-panel-title">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                Tizim ruxsatlari
+              </div>
+              <div class="perm-actions">
+                <button id="selectAllBtn" onclick="toggleAllPerms()">Barchasini belgilash</button>
+                <button onclick="clearAllPerms()">Tozalash</button>
+              </div>
+            </div>
+
+            <!-- Permission Header -->
+            <div class="perm-header-row">
+              <div class="perm-module-info">Modul nomi</div>
+              <div class="perm-checks">
+                <span>Ko'rish</span>
+                <span>Yaratish</span>
+                <span>Tahrirlash</span>
+                <span>O'chirish</span>
+              </div>
+            </div>
+
+            <!-- Permission Modules -->
+            <div id="permModules"></div>
+
+            <!-- Footer -->
+            <div class="perm-footer">
+              <span class="perm-footer-info" id="permModuleCount">Jami modullar: 0</span>
+              <div class="perm-footer-legend">
+                <span><span class="legend-dot off"></span> O'chirilgan</span>
+                <span><span class="legend-dot on"></span> Faol</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-overlay" id="deleteRolModal">
+    <div class="modal" style="max-width:360px">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">⚠️</div>O'chirishni tasdiqlang
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('deleteRolModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#475569;font-size:14px">Bu rolni o'chirishni tasdiqlaysizmi? Bu amalni qaytarib bo'lmaydi.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="KA.closeModal('deleteRolModal')">Bekor qilish</button>
+        <button class="btn btn-danger" id="confirmRolDelete">O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    KA.requireAuth();
+
+    // ═══════ MODULES DEFINITION ═══════
+    const MODULES = [
+      { key: 'klublar', nomi: 'Klublar', tavsif: "Klublar ro'yxati va tafsilotlari", icon: '🏢', color: '#eff6ff' },
+      { key: 'agentlar', nomi: 'Agentlar', tavsif: "Yangi agentlar qo'shish va boshqarish", icon: '👥', color: '#f0fdf4' },
+      { key: 'statistika', nomi: 'Statistika', tavsif: 'Umumiy hisobotlar va tahlillar', icon: '📊', color: '#fef3c7' },
+      { key: 'hududlar', nomi: 'Hududlar', tavsif: "Hududiy bo'linmalar va manzillar", icon: '🗺️', color: '#fce7f3' },
+      { key: 'moliya', nomi: 'Moliya', tavsif: "To'lovlar va moliyaviy oqimlar", icon: '💰', color: '#f0f9ff' },
+      { key: 'tariflar', nomi: 'Tariflar', tavsif: 'Tarif rejalari va narxlar', icon: '🏷️', color: '#faf5ff' },
+      { key: 'sozlamalar', nomi: 'Sozlamalar', tavsif: 'Tizim konfiguratsiyasi', icon: '⚙️', color: '#f8fafc' },
+    ];
+    const PERM_TYPES = ['korish', 'yaratish', 'tahrirlash', 'ochirish'];
+
+    let deleteTargetId = null;
+    let currentPage = 1;
+    const perPage = 10;
+
+    // ═══════ RENDER MODULES IN EDITOR ═══════
+    function renderPermModules(ruxsatlar) {
+      const container = document.getElementById('permModules');
+      container.innerHTML = MODULES.map(m => `
+        <div class="perm-module-row">
+          <div class="perm-module-info">
+            <div class="perm-module-icon" style="background:${m.color}">${m.icon}</div>
+            <div>
+              <div class="perm-module-name">${m.nomi}</div>
+              <div class="perm-module-desc">${m.tavsif}</div>
+            </div>
+          </div>
+          <div class="perm-checks">
+            ${PERM_TYPES.map(p => `
+              <label><input type="checkbox" class="perm-cb" data-module="${m.key}" data-perm="${p}"
+                ${ruxsatlar && ruxsatlar[m.key] && ruxsatlar[m.key].includes(p) ? 'checked' : ''} /></label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('permModuleCount').textContent = `Jami modullar: ${MODULES.length}`;
+      container.addEventListener('change', updateSelectAllBtn);
+      updateSelectAllBtn();
+    }
+
+    function updateSelectAllBtn() {
+      const all = document.querySelectorAll('.perm-cb');
+      const checked = document.querySelectorAll('.perm-cb:checked');
+      const btn = document.getElementById('selectAllBtn');
+      if (all.length === checked.length) {
+        btn.textContent = 'Barchasini bekor qilish';
+        btn.classList.add('active');
+      } else {
+        btn.textContent = 'Barchasini belgilash';
+        btn.classList.remove('active');
+      }
+    }
+    function toggleAllPerms() {
+      const all = document.querySelectorAll('.perm-cb');
+      const checked = document.querySelectorAll('.perm-cb:checked');
+      const selectAll = all.length !== checked.length;
+      all.forEach(cb => cb.checked = selectAll);
+      updateSelectAllBtn();
+    }
+    function clearAllPerms() {
+      document.querySelectorAll('.perm-cb').forEach(cb => cb.checked = false);
+      updateSelectAllBtn();
+    }
+
+    // ═══════ COLLECT PERMISSIONS ═══════
+    function collectPermissions() {
+      const ruxsatlar = {};
+      let total = 0;
+      document.querySelectorAll('.perm-cb:checked').forEach(cb => {
+        const mod = cb.dataset.module;
+        const perm = cb.dataset.perm;
+        if (!ruxsatlar[mod]) ruxsatlar[mod] = [];
+        ruxsatlar[mod].push(perm);
+        total++;
+      });
+      return { ruxsatlar, total };
+    }
+
+    // ═══════ OPEN/CLOSE EDITOR ═══════
+    function openRoleEditor(id) {
+      document.getElementById('roleListView').classList.add('hidden');
+      document.getElementById('roleEditorView').classList.add('active');
+
+      if (id) {
+        const r = KA.rollar.find(r => r.id === id);
+        if (!r) return;
+        document.getElementById('editRolId').value = r.id;
+        document.getElementById('rolNomi').value = r.nomi || '';
+        document.getElementById('rolTavsif').value = r.tavsif || '';
+        document.getElementById('rolFaol').checked = r.holat !== 'Nofaol';
+        document.getElementById('editorTitle').textContent = `"${r.nomi}" roli sozlamalari`;
+        document.getElementById('editorBreadcrumb').textContent = r.nomi;
+        renderPermModules(r.ruxsatlar || {});
+      } else {
+        document.getElementById('editRolId').value = '';
+        document.getElementById('rolNomi').value = '';
+        document.getElementById('rolTavsif').value = '';
+        document.getElementById('rolFaol').checked = true;
+        document.getElementById('editorTitle').textContent = 'Yangi rol yaratish';
+        document.getElementById('editorBreadcrumb').textContent = 'Yangi rol yaratish';
+        renderPermModules({});
+      }
+    }
+
+    function closeRoleEditor() {
+      document.getElementById('roleEditorView').classList.remove('active');
+      document.getElementById('roleListView').classList.remove('hidden');
+    }
+
+    // ═══════ SAVE ROLE ═══════
+    function saveRole() {
+      const nomi = document.getElementById('rolNomi').value.trim();
+      if (!nomi) { KA.toast('Rol nomini kiriting', 'error'); return; }
+
+      const editId = document.getElementById('editRolId').value;
+      const { ruxsatlar, total } = collectPermissions();
+      const rol = {
+        id: editId || KA.uid(),
+        nomi,
+        tavsif: document.getElementById('rolTavsif').value.trim(),
+        huquqlar: total,
+        holat: document.getElementById('rolFaol').checked ? 'Faol' : 'Nofaol',
+        ruxsatlar,
+        sana: new Date().toISOString()
+      };
+
+      let rollar = KA.rollar;
+      if (editId) {
+        rollar = rollar.map(r => r.id === editId ? { ...r, ...rol } : r);
+        KA.toast('Rol yangilandi', 'success');
+      } else {
+        rollar.push(rol);
+        KA.toast("Yangi rol qo'shildi!", 'success');
+      }
+      KA.rollar = rollar;
+      closeRoleEditor();
+      renderTable();
+    }
+
+    // ═══════ TABLE ═══════
+    function getFiltered() {
+      const q = document.getElementById('rolSearch').value.toLowerCase();
+      return KA.rollar.filter(r => {
+        return !q || r.nomi?.toLowerCase().includes(q) || r.tavsif?.toLowerCase().includes(q);
+      });
+    }
+
+    function formatTimeAgo(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr);
+      const now = new Date();
+      const diff = now - d;
+      const mins = Math.floor(diff / 60000);
+      const hours = Math.floor(diff / 3600000);
+      const days = Math.floor(diff / 86400000);
+      const time = d.toLocaleTimeString('uz', { hour: '2-digit', minute: '2-digit' });
+
+      if (days === 0) return `Bugun\n${time}`;
+      if (days === 1) return `Kecha\n${time}`;
+      if (days < 7) return `${days} kun oldin\n${time}`;
+      return d.toLocaleDateString('uz') + '\n' + time;
+    }
+
+    function renderTable() {
+      const filtered = getFiltered();
+      const totalPages = Math.ceil(filtered.length / perPage) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * perPage;
+      const pageData = filtered.slice(start, start + perPage);
+
+      document.getElementById('rolCount').textContent = `Jami ${filtered.length} ta maxsus rol`;
+      document.getElementById('prevBtn').disabled = currentPage <= 1;
+      document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+
+      const tbody = document.getElementById('rollarBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">
+          <div class="empty-icon">🛡️</div>
+          <div class="empty-title">Maxsus rollar topilmadi</div>
+          <div class="empty-desc">Yangi rol yaratish uchun yuqoridagi tugmani bosing</div>
+          <button class="btn btn-primary" onclick="openRoleEditor()">+ Rol yaratish</button>
+        </div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = pageData.map(r => `
+        <tr>
+          <td style="text-align:left">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:34px;height:34px;border-radius:8px;background:${KA.color(r.nomi)};display:flex;align-items:center;justify-content:center;font-size:15px">🛡️</div>
+              <span style="font-weight:600">${r.nomi}</span>
+            </div>
+          </td>
+          <td style="color:#64748b;font-size:13px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.tavsif || '—'}</td>
+          <td><span class="badge badge-info">${r.huquqlar || 0} ta ruxsat</span></td>
+          <td style="font-size:12.5px;color:#64748b;white-space:pre-line;text-align:center">${formatTimeAgo(r.sana)}</td>
+          <td>
+            <div class="table-actions">
+              <button class="action-btn edit" onclick="openRoleEditor('${r.id}')" title="Tahrirlash">✏️</button>
+              <button class="action-btn delete" onclick="confirmDelete('${r.id}')" title="O'chirish">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function changePage(dir) {
+      currentPage += dir;
+      renderTable();
+    }
+
+    // ═══════ DELETE ═══════
+    function confirmDelete(id) {
+      deleteTargetId = id;
+      KA.openModal('deleteRolModal');
+    }
+
+    document.getElementById('confirmRolDelete').onclick = function () {
+      KA.rollar = KA.rollar.filter(r => r.id !== deleteTargetId);
+      KA.toast("Rol o'chirildi", 'warning');
+      KA.closeModal('deleteRolModal');
+      deleteTargetId = null;
+      renderTable();
+    };
+
+    // ═══════ SYSTEM ROLE DETAILS ═══════
+    function showSystemRoleDetails(roleName) {
+      KA.toast(`"${roleName}" — tizim roli. Bu rolni o'zgartirib bo'lmaydi.`, 'info');
+    }
+
+    // ═══════ UPDATE SYSTEM ROLE COUNTS ═══════
+    function updateSystemCounts() {
+      const agents = KA.agentlar || [];
+      const admins = agents.filter(a => a.rol === 'Administrator').length;
+      const viewers = agents.filter(a => a.rol === 'Kuzatuvchi').length;
+      document.getElementById('superAdminCount').textContent = `${admins} Foydalanuvchi biriktirilgan`;
+      document.getElementById('viewerCount').textContent = `${viewers} Foydalanuvchi biriktirilgan`;
+    }
+
+    // ═══════ INIT ═══════
+    renderTable();
+    updateSystemCounts();
+  </script>
+</body>
+
+</html>

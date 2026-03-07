@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirish — Kivo Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <!-- Logo -->
+      <div class="login-logo">
+        <div class="logo-icon">K</div>
+        <span class="login-logo-name">Kivo</span>
+        <span class="login-logo-badge">Admin</span>
+      </div>
+
+      <h1 class="login-title">Xush kelibsiz!</h1>
+      <p class="login-subtitle">Admin paneliga kirish uchun ma'lumotlaringizni kiriting.</p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label">Foydalanuvchi nomi</label>
+          <div class="login-input-group">
+            <svg class="login-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+              viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <input type="text" id="username" class="form-input" placeholder="admin" value="admin"
+              autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Parol</label>
+          <div class="login-input-group">
+            <svg class="login-input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+              viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input type="password" id="password" class="form-input" placeholder="••••••••" value="admin123"
+              autocomplete="current-password" />
+          </div>
+        </div>
+
+        <div id="loginError" style="display:none; color:#dc2626; font-size:13px; margin-top:-8px; margin-bottom:8px;">
+          Noto'g'ri foydalanuvchi nomi yoki parol.
+        </div>
+
+        <button type="submit" class="btn btn-primary login-btn">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+          Kirish
+        </button>
+      </form>
+
+      <p class="login-hint">Demo: admin / admin123</p>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script>
+    // If already authenticated, skip login
+    if (sessionStorage.getItem('kivoAdminLoggedIn')) {
+      window.location.href = 'dashboard.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const errEl = document.getElementById('loginError');
+      const btn = this.querySelector('[type="submit"]');
+
+      btn.disabled = true;
+      btn.textContent = 'Tekshirilmoqda...';
+
+      if (username === 'admin' && password === 'admin123') {
+        sessionStorage.setItem('kivoAdminLoggedIn', '1');
+        window.location.href = 'dashboard.html';
+      } else {
+        errEl.textContent = "Noto'g'ri foydalanuvchi nomi yoki parol.";
+        errEl.style.display = 'block';
+        setTimeout(() => errEl.style.display = 'none', 3000);
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Kirish`;
+      }
+    });
+  </script>
+</body>
+
+</html>

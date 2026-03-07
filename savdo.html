@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kivo Club - Savdo (Bar) POS tizimi">
+    <title>Kivo Club - Savdo (Bar)</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="savdo.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">💪</div>
+                    <div class="logo-text">
+                        <h1>Kivo Club</h1>
+                        <p>Admin paneli</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item" onclick="window.location.href='index.html'">
+                    <span class="nav-item-icon">📊</span>
+                    <span>Boshqaruv paneli</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='customers.html'">
+                    <span class="nav-item-icon">👥</span>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='plans.html'">
+                    <span class="nav-item-icon">💰</span>
+                    <span>Xizmatlar va Tariflar</span>
+                </div>
+                <div class="nav-item active">
+                    <span class="nav-item-icon">🍹</span>
+                    <span>Savdo (Bar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='inventory.html'">
+                    <span class="nav-item-icon">📦</span>
+                    <span>Ombor (Mahsulotlar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='moliya.html'">
+                    <span class="nav-item-icon">📈</span>
+                    <span>Moliya</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='sozlamalar.html'">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span>Sozlamalar</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">J</div>
+                    <div class="user-info">
+                        <h3>Jasur R.</h3>
+                        <p>Rahbar</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                        <div>
+                            <h1>Savdo (Bar)</h1>
+                            <p id="headerDate">Bugungi savdo va mahsulotlar</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="timer-badge">
+                        <span class="timer-icon">🕐</span>
+                        <span id="timer">00:00:00</span>
+                    </div>
+                    <button class="notification-btn">
+                        🔔
+                        <span class="notification-badge">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- POS Layout -->
+            <div class="pos-layout">
+                <!-- LEFT: Products Area -->
+                <div class="pos-products">
+                    <!-- Category Tabs -->
+                    <div class="category-tabs">
+                        <button class="cat-tab active" onclick="setCategory('all')" data-cat="all">
+                            🛒 Barchasi
+                        </button>
+                        <button class="cat-tab" onclick="setCategory('suv')" data-cat="suv">
+                            💧 Suvlar
+                        </button>
+                        <button class="cat-tab" onclick="setCategory('protein')" data-cat="protein">
+                            💪 Proteinlar
+                        </button>
+                        <button class="cat-tab" onclick="setCategory('bar')" data-cat="bar">
+                            🍫 Barlar
+                        </button>
+                        <button class="cat-tab" onclick="setCategory('aksessuar')" data-cat="aksessuar">
+                            🎽 Aksessuar
+                        </button>
+                        <button class="cat-tab" onclick="setCategory('ichimlik')" data-cat="ichimlik">
+                            🥤 Ichimliklar
+                        </button>
+                        <button class="cat-tab" onclick="setCategory('oziq')" data-cat="oziq">
+                            🥗 Oziq-ovqat
+                        </button>
+                    </div>
+
+                    <!-- Product Grid -->
+                    <div class="product-grid" id="productGrid">
+                        <!-- Products will be rendered here by savdo.js -->
+                    </div>
+
+                    <!-- Empty State (shown when no products) -->
+                    <div class="pos-empty-state" id="posEmptyState" style="display: none;">
+                        <div class="empty-icon">📦</div>
+                        <h3>Mahsulotlar yo'q</h3>
+                        <p>Omborda hali mahsulotlar kiritilmagan.</p>
+                        <a href="inventory.html" class="btn-primary" style="margin-top: 16px; display: inline-flex;">
+                            📦 Omborga o'tish
+                        </a>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Cart Panel -->
+                <div class="pos-cart">
+                    <!-- Cart Header -->
+                    <div class="cart-header">
+                        <h2>🛒 Savatcha</h2>
+                        <button class="cart-clear-btn" onclick="clearCart()" title="Savatchani tozalash">🗑️</button>
+                    </div>
+
+                    <!-- Customer Lookup -->
+                    <div class="customer-lookup">
+                        <div class="form-group" style="margin: 0;">
+                            <label>MIJOZ (IXTIYORIY)</label>
+                            <div class="customer-search-wrap">
+                                <input type="tel" id="customerPhone" placeholder="📞 99-123-45-67"
+                                    maxlength="12" oninput="formatPhoneNumber(this); searchCustomer(this.value)" autocomplete="off">
+                                <button class="customer-search-btn"
+                                    onclick="searchCustomer(document.getElementById('customerPhone').value)">
+                                    🔍
+                                </button>
+                            </div>
+                            <div id="customerResult" class="customer-result" style="display: none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div class="cart-items" id="cartItems">
+                        <div class="cart-empty" id="cartEmpty">
+                            <span>🛒</span>
+                            <p>Savatcha bo'sh</p>
+                            <p class="cart-empty-hint">Mahsulot qo'shish uchun chapdan tanlang</p>
+                        </div>
+                    </div>
+
+                    <!-- Cart Total Area -->
+                    <div class="cart-total-area" id="cartTotalArea">
+                        <div class="cart-total-row">
+                            <span>Jami:</span>
+                            <span id="cartSubtotal">0 UZS</span>
+                        </div>
+                        <div class="cart-total-row discount-row" id="discountRow" style="display: none;">
+                            <span>Chegirma:</span>
+                            <span id="cartDiscount" style="color: var(--color-error);">-0 UZS</span>
+                        </div>
+                        <div class="cart-total-row total-final">
+                            <span>TO'LOV:</span>
+                            <span id="cartTotal">0 UZS</span>
+                        </div>
+
+                        <!-- Payment Buttons -->
+                        <div class="payment-btns">
+                            <button class="pay-btn pay-cash active" id="payCashBtn" onclick="selectPayment('cash')">
+                                💵 Naqd
+                            </button>
+                            <button class="pay-btn pay-card" id="payCardBtn" onclick="selectPayment('card')">
+                                💳 Karta
+                            </button>
+                        </div>
+
+                        <!-- Complete Button -->
+                        <button class="complete-btn" id="completeSaleBtn" onclick="openSaleConfirm()" disabled>
+                            SOTUVNI YAKUNLASH
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ===== SALE CONFIRMATION MODAL ===== -->
+        <div id="saleConfirmModal" class="modal" style="display: none;">
+            <div class="modal-overlay" onclick="closeSaleConfirm()"></div>
+            <div class="modal-content modal-medium">
+                <div class="modal-header">
+                    <div>
+                        <h2>Sotuvni tasdiqlash</h2>
+                        <p>Quyidagi ma'lumotlarni tekshirib tasdiqlang</p>
+                    </div>
+                    <button class="modal-close" onclick="closeSaleConfirm()">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- Confirm Items List -->
+                    <div class="confirm-items" id="confirmItems">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="confirm-divider"></div>
+
+                    <!-- Totals -->
+                    <div class="confirm-totals">
+                        <div class="confirm-row">
+                            <span>Mahsulotlar jami:</span>
+                            <span id="confirmSubtotal">0 UZS</span>
+                        </div>
+                        <div class="confirm-row" id="confirmDiscountRow" style="display: none;">
+                            <span>Chegirma:</span>
+                            <span id="confirmDiscount" style="color: var(--color-error);">-0 UZS</span>
+                        </div>
+                        <div class="confirm-row confirm-total-final">
+                            <span>UMUMIY TO'LOV:</span>
+                            <span id="confirmTotal">0 UZS</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Display -->
+                    <div class="confirm-payment-method">
+                        <span class="confirm-pay-label">To'lov usuli:</span>
+                        <span class="confirm-pay-value" id="confirmPayMethod">💵 Naqd pul</span>
+                    </div>
+
+                    <!-- E-Receipt Toggle -->
+                    <label class="ereceipt-toggle">
+                        <div class="toggle-wrap">
+                            <input type="checkbox" id="eReceiptToggle">
+                            <div class="toggle-slider"></div>
+                        </div>
+                        <span>Elektron chek yuborish</span>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeSaleConfirm()">Bekor qilish</button>
+                    <button class="btn-primary complete-confirm-btn" onclick="completeSale()">
+                        ✅ SOTUVNI YAKUNLASH
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SUCCESS MODAL ===== -->
+        <div id="saleSuccessModal" class="modal" style="display: none;">
+            <div class="modal-overlay"></div>
+            <div class="modal-content modal-small">
+                <div class="success-modal-body">
+                    <div class="success-icon-wrap">
+                        <div class="success-icon">✅</div>
+                    </div>
+                    <h2>Muvaffaqiyatli!</h2>
+                    <p id="successMessage">Savdo muvaffaqiyatli qayd etildi.</p>
+                    <div class="success-amount" id="successAmount">0 UZS</div>
+
+                    <div class="success-actions">
+                        <button class="btn-secondary" onclick="printReceipt()">
+                            🖨️ Chek chiqarish
+                        </button>
+                        <button class="btn-primary" onclick="startNewSale()">
+                            🛒 Yangi savdo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="app.js"></script>
+        <script src="savdo.js"></script>
+    </div>
+
+    <!-- Printable Receipt (Hidden from screen) -->
+    <div id="printReceiptArea" style="display: none;">
+        <div class="receipt-header">
+            <h2 style="margin: 0; font-size: 20px;">KIVO CLUB</h2>
+            <p style="margin: 4px 0 0 0; font-size: 14px;">Bar savdo cheki</p>
+            <p id="receiptDate" style="margin: 4px 0 10px 0; font-size: 12px; color: #555;"></p>
+            <div style="border-bottom: 1px dashed #000; margin-bottom: 10px;"></div>
+        </div>
+        <div class="receipt-body">
+            <table style="width: 100%; font-size: 14px; text-align: left; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="border-bottom: 1px dashed #000; padding-bottom: 5px;">Maxsulot</th>
+                        <th style="border-bottom: 1px dashed #000; padding-bottom: 5px; text-align: center;">Soni</th>
+                        <th style="border-bottom: 1px dashed #000; padding-bottom: 5px; text-align: right;">Narxi</th>
+                    </tr>
+                </thead>
+                <tbody id="receiptItems">
+                    <!-- Items here -->
+                </tbody>
+            </table>
+            <div style="border-bottom: 1px dashed #000; margin-top: 10px; margin-bottom: 10px;"></div>
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 16px;">
+                <span>Jami to'lov:</span>
+                <span id="receiptTotal">0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 14px; margin-top: 5px;">
+                <span>To'lov usuli:</span>
+                <span id="receiptMethod">Naqd</span>
+            </div>
+            <div id="receiptCustomerRow"
+                style="display: none; justify-content: space-between; font-size: 14px; margin-top: 5px;">
+                <span>Mijoz:</span>
+                <span id="receiptCustomer"></span>
+            </div>
+            <div style="border-bottom: 1px dashed #000; margin-top: 10px; margin-bottom: 10px;"></div>
+            <div style="text-align: center; font-size: 12px;">
+                <p>Xaridingiz uchun rahmat!</p>
+                <p>Kivo Club - sport va salomatlik markazi</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

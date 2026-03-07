@@ -1,0 +1,476 @@
+/* ==========================================
+   FINANCE PAGE STYLES
+   ========================================== */
+
+.finance-content {
+    padding: 24px 30px;
+}
+
+/* Date filter buttons */
+.date-filter {
+    display: flex;
+    gap: 4px;
+    background: var(--color-bg-tertiary);
+    padding: 4px;
+    border-radius: var(--radius-lg);
+}
+
+.date-btn {
+    padding: 7px 16px;
+    background: transparent;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.date-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-text-primary);
+}
+
+.date-btn.active {
+    background: var(--color-primary);
+    color: var(--color-bg-primary);
+    font-weight: 700;
+}
+
+/* Finance Stats */
+.finance-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.finance-stat-card {
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid var(--color-border);
+    transition: all var(--transition-base);
+}
+
+.finance-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.fstat-icon {
+    font-size: 32px;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.finance-stat-card.green .fstat-icon {
+    background: rgba(0, 255, 136, 0.1);
+}
+
+.finance-stat-card.blue .fstat-icon {
+    background: rgba(74, 158, 255, 0.1);
+}
+
+.finance-stat-card.orange .fstat-icon {
+    background: rgba(255, 149, 0, 0.1);
+}
+
+.finance-stat-card.purple .fstat-icon {
+    background: rgba(157, 92, 255, 0.1);
+}
+
+.fstat-label {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-bottom: 4px;
+}
+
+.fstat-value {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+    margin-bottom: 4px;
+}
+
+.fstat-sub {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.finance-stat-card.green .fstat-value {
+    color: var(--color-primary);
+}
+
+.finance-stat-card.blue .fstat-value {
+    color: var(--color-accent-blue);
+}
+
+.finance-stat-card.orange .fstat-value {
+    color: var(--color-accent-orange);
+}
+
+.finance-stat-card.purple .fstat-value {
+    color: var(--color-accent-purple);
+}
+
+/* Charts row */
+.finance-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.chart-card {
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    border: 1px solid var(--color-border);
+}
+
+.chart-header {
+    margin-bottom: 20px;
+}
+
+.chart-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+/* Revenue breakdown */
+.revenue-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.breakdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.breakdown-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 130px;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.green-dot {
+    background: var(--color-primary);
+}
+
+.orange-dot {
+    background: var(--color-accent-orange);
+}
+
+.blue-dot {
+    background: var(--color-accent-blue);
+}
+
+.breakdown-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.breakdown-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+}
+
+.green-bar {
+    background: var(--color-primary);
+}
+
+.orange-bar {
+    background: var(--color-accent-orange);
+}
+
+.blue-bar {
+    background: var(--color-accent-blue);
+}
+
+.breakdown-pct {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    width: 36px;
+    text-align: right;
+}
+
+/* Top customers */
+.top-customers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.top-customer-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-lg);
+}
+
+.tc-rank {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    width: 24px;
+}
+
+.tc-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-bg-primary);
+    flex-shrink: 0;
+}
+
+.tc-info {
+    flex: 1;
+}
+
+.tc-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.tc-count {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.tc-amount {
+    font-weight: 700;
+    color: var(--color-primary);
+    font-size: 14px;
+}
+
+/* Transactions */
+.transactions-card {
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+}
+
+.transactions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.transactions-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.transactions-search {
+    display: flex;
+    gap: 10px;
+}
+
+.transactions-search input,
+.transactions-search select {
+    padding: 8px 14px;
+    background: var(--color-bg-tertiary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-primary);
+    font-size: 13px;
+}
+
+.transactions-search input:focus,
+.transactions-search select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.transactions-search input {
+    min-width: 200px;
+}
+
+.transactions-table-wrap {
+    overflow-x: auto;
+}
+
+.transactions-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.transactions-table th {
+    padding: 13px 20px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.transactions-table td {
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--color-text-primary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.transactions-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.empty-row {
+    text-align: center;
+    color: var(--color-text-secondary);
+    padding: 40px !important;
+}
+
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.type-badge.subscription {
+    background: rgba(74, 158, 255, 0.1);
+    color: var(--color-accent-blue);
+}
+
+.type-badge.bar {
+    background: rgba(255, 149, 0, 0.1);
+    color: var(--color-accent-orange);
+}
+
+.tx-amount {
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.method-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.empty-state-small {
+    text-align: center;
+    color: var(--color-text-secondary);
+    padding: 20px;
+    font-size: 14px;
+}
+
+/* Responsive */
+/* Pagination */
+.tx-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pg-btn {
+    padding: 6px 12px;
+    background: var(--color-bg-tertiary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.pg-btn:hover:not(:disabled) {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+    border-color: var(--color-primary);
+}
+
+.pg-btn.active {
+    background: var(--color-primary);
+    color: var(--color-bg-primary);
+    border-color: var(--color-primary);
+}
+
+.pg-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1024px) {
+    .finance-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .finance-charts {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .finance-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .finance-content {
+        padding: 16px;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}

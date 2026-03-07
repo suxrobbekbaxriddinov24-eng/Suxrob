@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viloyat va Tumanlar — Kivo Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebarEl"></aside>
+    <div class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="dashboard.html" class="bc-item">Bosh sahifa</a>
+          <span class="bc-sep">›</span>
+          <span class="bc-item active">Viloyat va tumanlar</span>
+        </div>
+        <div class="topbar-search"><svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor"
+            stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg><input type="text" placeholder="Qidirish..." id="globalSearchInput" autocomplete="off" />
+          <div class="search-results" id="searchResults" style="display:none;"></div></div>
+        <div class="topbar-actions">
+          <button class="topbar-btn" id="notificationBtn" style="position:relative;"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+              viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg><span class="notification-badge" id="notificationBadge" style="display:none;"></span>
+            <div class="notifications-dropdown" id="notificationsDropdown" style="display:none;"></div></button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Hududiy boshqaruv</h1>
+            <p class="page-subtitle">Viloyatlar va tumanlarni boshqaring</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary" onclick="KA.openModal('addTumanModal')" id="addTumanBtn" disabled>+ Tuman
+              qo'shish</button>
+            <button class="btn btn-primary" onclick="KA.openModal('addViloyatModal')">+ Viloyat qo'shish</button>
+          </div>
+        </div>
+
+        <div class="two-panel">
+          <!-- Viloyatlar -->
+          <div class="region-panel">
+            <div class="region-panel-header">
+              <span class="region-panel-title">Viloyatlar</span>
+              <span id="viloyatCount" style="font-size:12px;color:#64748b"></span>
+            </div>
+            <div id="viloyatList"></div>
+          </div>
+
+          <!-- Tumanlar -->
+          <div class="region-panel">
+            <div class="region-panel-header">
+              <span class="region-panel-title" id="tumanPanelTitle">Tumanlar</span>
+              <span id="tumanCount" style="font-size:12px;color:#64748b"></span>
+            </div>
+            <div id="tumanList">
+              <div class="empty-state" style="padding:40px 20px">
+                <div class="empty-icon">🗺️</div>
+                <div class="empty-title" style="font-size:15px">Viloyat tanlang</div>
+                <div class="empty-desc">Tumanlarni ko'rish uchun chap paneldan viloyat tanlang</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Viloyat -->
+  <div class="modal-overlay" id="addViloyatModal">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">🗺️</div> Yangi viloyat qo'shish
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('addViloyatModal')">×</button>
+      </div>
+      <form onsubmit="saveViloyat(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Viloyat nomi *</label>
+            <input type="text" class="form-input" id="viloyatNomi" placeholder="masalan: Toshkent viloyati" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="KA.closeModal('addViloyatModal')">Bekor
+            qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Tuman -->
+  <div class="modal-overlay" id="addTumanModal">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">📍</div> Yangi tuman qo'shish
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('addTumanModal')">×</button>
+      </div>
+      <form onsubmit="saveTuman(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Tuman nomi *</label>
+            <input type="text" class="form-input" id="tumanNomi" placeholder="masalan: Yunusobod tumani" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="KA.closeModal('addTumanModal')">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-overlay" id="deleteRegionModal">
+    <div class="modal" style="max-width:360px">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">⚠️</div> O'chirishni tasdiqlang
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('deleteRegionModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#475569;font-size:14px;" id="deleteRegionMsg">Bu hududni o'chirishni tasdiqlaysizmi?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="KA.closeModal('deleteRegionModal')">Bekor qilish</button>
+        <button class="btn btn-danger" id="confirmRegionDelete">O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    KA.requireAuth();
+
+    let activeViloyatId = null;
+    let deleteTarget = null;
+
+    function renderViloyatlar() {
+      const viloyatlar = KA.viloyatlar;
+      document.getElementById('viloyatCount').textContent = `${viloyatlar.length} ta`;
+      document.getElementById('viloyatList').innerHTML = viloyatlar.map(v => {
+        const tCount = KA.tumanlar.filter(t => t.viloyatId === v.id).length;
+        return `
+      <div class="region-item ${v.id === activeViloyatId ? 'active' : ''}" onclick="selectViloyat('${v.id}')">
+        <span class="region-item-name">${v.nomi}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="region-item-count">${tCount} tuman</span>
+          <button class="action-btn delete" style="width:22px;height:22px;font-size:11px" onclick="event.stopPropagation();deleteViloyat('${v.id}')" title="O'chirish">✕</button>
+        </div>
+      </div>
+    `;
+      }).join('') || '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px">Viloyatlar yo\'q</div>';
+    }
+
+    function selectViloyat(id) {
+      activeViloyatId = id;
+      const v = KA.viloyatlar.find(v => v.id === id);
+      const addTumanBtn = document.getElementById('addTumanBtn');
+      if (addTumanBtn) {
+        addTumanBtn.disabled = false;
+        addTumanBtn.classList.remove('btn-secondary');
+        addTumanBtn.classList.add('btn-primary');
+      }
+      document.getElementById('tumanPanelTitle').textContent = v ? `${v.nomi} — Tumanlar` : 'Tumanlar';
+      renderViloyatlar();
+      renderTumanlar();
+    }
+
+    function renderTumanlar() {
+      if (!activeViloyatId) return;
+      const tumanlar = KA.tumanlar.filter(t => t.viloyatId === activeViloyatId);
+      document.getElementById('tumanCount').textContent = `${tumanlar.length} ta`;
+      document.getElementById('tumanList').innerHTML = tumanlar.length
+        ? tumanlar.map(t => `
+        <div class="region-item">
+          <span class="region-item-name">📍 ${t.nomi}</span>
+          <button class="action-btn delete" style="width:22px;height:22px;font-size:11px" onclick="deleteTuman('${t.id}')" title="O'chirish">✕</button>
+        </div>
+      `).join('')
+        : `<div class="empty-state" style="padding:32px 20px">
+        <div class="empty-icon">📍</div>
+        <div class="empty-title" style="font-size:14px">Tumanlar yo'q</div>
+        <div class="empty-desc">Bu viloyatga hali tuman qo'shilmagan</div>
+        <button class="btn btn-primary btn-sm" onclick="KA.openModal('addTumanModal')">+ Tuman qo'shish</button>
+      </div>`;
+    }
+
+    function saveViloyat(e) {
+      e.preventDefault();
+      const nomi = document.getElementById('viloyatNomi').value.trim();
+      if (!nomi) return;
+      const v = { id: KA.uid(), nomi };
+      KA.viloyatlar = [...KA.viloyatlar, v];
+      KA.toast('Viloyat qo\'shildi!', 'success');
+      KA.closeModal('addViloyatModal');
+      renderViloyatlar();
+    }
+
+    function saveTuman(e) {
+      e.preventDefault();
+      if (!activeViloyatId) { KA.toast('Avval viloyat tanlang', 'warning'); return; }
+      const nomi = document.getElementById('tumanNomi').value.trim();
+      if (!nomi) return;
+      KA.tumanlar = [...KA.tumanlar, { id: KA.uid(), viloyatId: activeViloyatId, nomi }];
+      KA.toast('Tuman qo\'shildi!', 'success');
+      KA.closeModal('addTumanModal');
+      renderViloyatlar();
+      renderTumanlar();
+    }
+
+    function deleteViloyat(id) {
+      deleteTarget = { type: 'viloyat', id };
+      document.getElementById('deleteRegionMsg').textContent = 'Bu viloyatni o\'chirmoqchimisiz? Barcha tumanlar ham o\'chiriladi.';
+      KA.openModal('deleteRegionModal');
+    }
+
+    function deleteTuman(id) {
+      deleteTarget = { type: 'tuman', id };
+      document.getElementById('deleteRegionMsg').textContent = 'Bu tumanni o\'chirishni tasdiqlaysizmi?';
+      KA.openModal('deleteRegionModal');
+    }
+
+    document.getElementById('confirmRegionDelete').onclick = function () {
+      if (!deleteTarget) return;
+      if (deleteTarget.type === 'viloyat') {
+        KA.viloyatlar = KA.viloyatlar.filter(v => v.id !== deleteTarget.id);
+        KA.tumanlar = KA.tumanlar.filter(t => t.viloyatId !== deleteTarget.id);
+        if (activeViloyatId === deleteTarget.id) {
+          activeViloyatId = null;
+          document.getElementById('tumanList').innerHTML = '<div class="empty-state" style="padding:40px 20px"><div class="empty-icon">🗺️</div><div class="empty-title" style="font-size:15px">Viloyat tanlang</div></div>';
+          const addTumanBtn = document.getElementById('addTumanBtn');
+          if (addTumanBtn) {
+            addTumanBtn.disabled = true;
+            addTumanBtn.classList.remove('btn-primary');
+            addTumanBtn.classList.add('btn-secondary');
+          }
+          document.getElementById('tumanCount').textContent = '';
+          document.getElementById('tumanPanelTitle').textContent = 'Tumanlar';
+        }
+        KA.toast('Viloyat o\'chirildi', 'warning');
+        renderViloyatlar();
+      } else {
+        KA.tumanlar = KA.tumanlar.filter(t => t.id !== deleteTarget.id);
+        KA.toast('Tuman o\'chirildi', 'warning');
+        renderViloyatlar();
+        renderTumanlar();
+      }
+      KA.closeModal('deleteRegionModal');
+      deleteTarget = null;
+    };
+
+    renderViloyatlar();
+
+    document.addEventListener('ka:ready', () => {
+      renderViloyatlar();
+    });
+
+    // ═══ GLOBAL SEARCH & NOTIFICATIONS ═══
+    const searchInput = document.getElementById('globalSearchInput');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
+    searchInput.addEventListener('input', function () {
+      clearTimeout(searchTimeout);
+      const query = this.value.trim();
+      if (query.length < 2) { searchResults.style.display = 'none'; return; }
+      searchTimeout = setTimeout(() => {
+        const results = KA.globalSearch(query);
+        searchResults.innerHTML = !results || results.length === 0 ? '<div class="search-empty"><div style="font-size:20px;margin-bottom:8px;">🔍</div><div style="font-size:13px;color:#64748b;">Hech narsa topilmadi</div></div>' : results.map(r => `<a href="${r.link}" class="search-result-item"><div class="search-result-icon">${r.icon}</div><div class="search-result-content"><div class="search-result-title">${r.title}</div>${r.subtitle ? `<div class="search-result-subtitle">${r.subtitle}</div>` : ''}</div><div class="search-result-type">${r.type}</div></a>`).join('');
+        searchResults.style.display = 'block';
+      }, 300);
+    });
+    document.addEventListener('click', (e) => { if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.style.display = 'none'; });
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const notificationBadge = document.getElementById('notificationBadge');
+    function renderNotifications() {
+      const notifications = KA.notifications;
+      const unreadCount = KA.getUnreadCount();
+      if (unreadCount > 0) { notificationBadge.textContent = unreadCount > 99 ? '99+' : unreadCount; notificationBadge.style.display = 'flex'; } else { notificationBadge.style.display = 'none'; }
+      if (!notifications || notifications.length === 0) { notificationsDropdown.innerHTML = '<div class="notifications-header"><span class="notifications-title">Bildirishnomalar</span></div><div class="notifications-empty"><div style="font-size:32px;margin-bottom:12px;">🔔</div></div>'; return; }
+      const notifTypeIcons = { info: '💡', success: '✅', warning: '⚠️', error: '❌' };
+      notificationsDropdown.innerHTML = `<div class="notifications-header"><span class="notifications-title">Bildirishnomalar</span>${unreadCount > 0 ? '<button class="notifications-mark-all" onclick="markAllAsRead()">Barchasini o\'qilgan qilish</button>' : ''}</div><div class="notifications-list">${notifications.map(n => `<div class="notification-item ${!n.read ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.link || ''}')"><div class="notification-icon">${notifTypeIcons[n.type] || '💡'}</div><div class="notification-content"><div class="notification-title">${n.title}</div><div class="notification-message">${n.message}</div><div class="notification-time">${KA.timeAgo(n.timestamp)}</div></div>${!n.read ? '<div class="notification-unread-dot"></div>' : ''}</div>`).join('')}</div><div class="notifications-footer"><button class="notifications-clear" onclick="clearAllNotifications()">Barchasini o'chirish</button></div>`;
+    }
+    notificationBtn.addEventListener('click', (e) => { e.stopPropagation(); const isVisible = notificationsDropdown.style.display === 'block'; notificationsDropdown.style.display = isVisible ? 'none' : 'block'; if (!isVisible) renderNotifications(); });
+    document.addEventListener('click', (e) => { if (!notificationBtn.contains(e.target) && !notificationsDropdown.contains(e.target)) notificationsDropdown.style.display = 'none'; });
+    function handleNotificationClick(id, link) { KA.markAsRead(id); renderNotifications(); if (link && link !== 'null' && link !== '') window.location.href = link; }
+    function markAllAsRead() { KA.markAllAsRead(); renderNotifications(); KA.toast('Barcha bildirishnomalar o\'qilgan deb belgilandi', 'success'); }
+    function clearAllNotifications() { if (confirm('Barcha bildirishnomalarni o\'chirmoqchimisiz?')) { KA.clearNotifications(); renderNotifications(); KA.toast('Barcha bildirishnomalar o\'chirildi', 'warning'); } }
+    renderNotifications();
+  </script>
+</body>
+
+</html>

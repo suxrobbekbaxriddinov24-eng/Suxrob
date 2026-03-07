@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentlar — Kivo Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebarEl"></aside>
+    <div class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="dashboard.html" class="bc-item">Bosh sahifa</a>
+          <span class="bc-sep">›</span>
+          <span class="bc-item active">Agentlar</span>
+        </div>
+        <div class="topbar-search"><svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor"
+            stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg><input type="text" placeholder="Qidirish..." id="globalSearchInput" autocomplete="off" />
+          <div class="search-results" id="searchResults" style="display:none;"></div></div>
+        <div class="topbar-actions"><button class="topbar-btn" id="notificationBtn" style="position:relative;"><svg width="16" height="16" fill="none"
+              stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg><span class="notification-badge" id="notificationBadge" style="display:none;"></span>
+            <div class="notifications-dropdown" id="notificationsDropdown" style="display:none;"></div></button></div>
+      </header>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Agentlar</h1>
+            <p class="page-subtitle">Mintaqaviy agentlarni boshqaring</p>
+          </div>
+          <button class="btn btn-primary" onclick="KA.openModal('agentModal')">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Yangi agent qo'shish
+          </button>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="filter-bar">
+          <div class="filter-search">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+              style="opacity:.4;flex-shrink:0">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" placeholder="Ism yoki telefon..." id="agentSearch" oninput="renderTable()" />
+          </div>
+          <select class="filter-select" id="agentStatusFilter" onchange="renderTable()">
+            <option value="">Barcha holat</option>
+            <option>Faol</option>
+            <option>Nofaol</option>
+            <option>Bloklangan</option>
+          </select>
+          <select class="filter-select" id="agentRegionFilter" onchange="renderTable()">
+            <option value="">Barcha viloyat</option>
+          </select>
+        </div>
+
+        <!-- Table -->
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>F.I.O</th>
+                  <th>Klub</th>
+                  <th>Rol</th>
+                  <th>Login</th>
+                  <th>Telefon</th>
+                  <th>Holat</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="agentBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span class="page-info" id="agentCount">0 ta agent</span>
+            <div class="page-btns">
+              <button class="page-btn" id="prevBtn" onclick="changePage(-1)" disabled>‹ Oldingi</button>
+              <button class="page-btn" id="nextBtn" onclick="changePage(1)" disabled>Keyingi ›</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Agent Modal -->
+  <div class="modal-overlay" id="agentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">👤</div><span id="agentModalTitle">Yangi agent qo'shish</span>
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('agentModal')">×</button>
+      </div>
+      <form onsubmit="saveAgent(event)">
+        <div class="modal-body">
+          <input type="hidden" id="editAgentId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Ism *</label>
+              <input type="text" class="form-input" id="agentIsm" placeholder="Aziz Aliyev" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Telefon *</label>
+              <input type="tel" class="form-input" id="agentTelefon" placeholder="99-123-45-67" maxlength="12" oninput="formatPhoneNumber(this)" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Klub *</label>
+              <select class="form-select" id="agentKlub" required>
+                <option value="">Tanlang...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rol *</label>
+              <select class="form-select" id="agentRol" required>
+                <option value="">Tanlang...</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Foydalanuvchi nomi *</label>
+              <input type="text" class="form-input" id="agentUsername" placeholder="aziz" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parol *</label>
+              <div style="position:relative">
+                <input type="password" class="form-input" id="agentParol" placeholder="aziz123" required style="padding-right:40px" />
+                <button type="button" onclick="toggleParol()" id="parolToggleBtn" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6b7280;padding:4px 6px;display:flex;align-items:center" title="Parolni ko'rsatish">
+                  <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg id="eyeClosed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Ish jadvali</label>
+              <select class="form-select" id="agentJadval">
+                <option value="">Tanlang...</option>
+                <option>Har kuni</option>
+                <option>Juft kunlar</option>
+                <option>Toq kunlar</option>
+                <option>Dam olish kunlari</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Holat</label>
+              <select class="form-select" id="agentHolat">
+                <option>Faol</option>
+                <option>Nofaol</option>
+                <option>Bloklangan</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Viloyat</label>
+              <select class="form-select" id="agentViloyat" onchange="updateTumanSelect()">
+                <option value="">Tanlang...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tuman</label>
+              <select class="form-select" id="agentTuman">
+                <option value="">Tanlang...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="KA.closeModal('agentModal')">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Block Confirm Modal -->
+  <div class="modal-overlay" id="blockAgentModal">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">🔒</div><span id="blockAgentTitle">Agentni bloklash</span>
+        </div><button class="modal-close" onclick="KA.closeModal('blockAgentModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#475569;font-size:14px;" id="blockAgentMsg">Bu agentni bloklashni tasdiqlaysizmi? Agent tizimga
+          kira olmaydi.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="KA.closeModal('blockAgentModal')">Bekor qilish</button>
+        <button class="btn btn-danger" id="confirmBlockBtn">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-overlay" id="deleteAgentModal">
+    <div class="modal" style="max-width:360px">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">⚠️</div>O'chirishni tasdiqlang
+        </div><button class="modal-close" onclick="KA.closeModal('deleteAgentModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#475569;font-size:14px">Bu agentni o'chirishni tasdiqlaysizmi?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="KA.closeModal('deleteAgentModal')">Bekor qilish</button>
+        <button class="btn btn-danger" id="confirmDeleteAgent">O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    KA.requireAuth();
+    let currentPage = 1; const PER_PAGE = 10;
+    let blockTargetId = null; let deleteTargetId = null;
+
+    function populateFilters() {
+      const vSel = document.getElementById('agentRegionFilter');
+      const vModalSel = document.getElementById('agentViloyat');
+      const klubSel = document.getElementById('agentKlub');
+      const viloyatlar = KA.viloyatlar;
+      const klublar = KA.klublar;
+      vSel.innerHTML = '<option value="">Barcha viloyat</option>' + viloyatlar.map(v => `<option>${v.nomi}</option>`).join('');
+      vModalSel.innerHTML = '<option value="">Tanlang...</option>' + viloyatlar.map(v => `<option value="${v.id}">${v.nomi}</option>`).join('');
+      klubSel.innerHTML = '<option value="">Tanlang...</option>' + klublar.map(k => `<option value="${k.id}">${k.nomi}</option>`).join('');
+    }
+
+    function formatPhoneNumber(input) {
+      let value = input.value.replace(/\D/g, '');
+      if (value.length > 0) {
+        let formatted = '';
+        if (value.length <= 2) {
+          formatted = value;
+        } else if (value.length <= 5) {
+          formatted = value.slice(0, 2) + '-' + value.slice(2);
+        } else if (value.length <= 7) {
+          formatted = value.slice(0, 2) + '-' + value.slice(2, 5) + '-' + value.slice(5);
+        } else {
+          formatted = value.slice(0, 2) + '-' + value.slice(2, 5) + '-' + value.slice(5, 7) + '-' + value.slice(7, 9);
+        }
+        input.value = formatted;
+      }
+    }
+
+    function updateTumanSelect() {
+      const vId = document.getElementById('agentViloyat').value;
+      const tumanlar = KA.tumanlar.filter(t => t.viloyatId === vId);
+      document.getElementById('agentTuman').innerHTML = '<option value="">Tanlang...</option>' + tumanlar.map(t => `<option value="${t.id}">${t.nomi}</option>`).join('');
+    }
+
+    function getFiltered() {
+      const q = document.getElementById('agentSearch').value.toLowerCase();
+      const st = document.getElementById('agentStatusFilter').value;
+      const rg = document.getElementById('agentRegionFilter').value;
+      return KA.agentlar.filter(a => {
+        const matchQ = !q || a.ism?.toLowerCase().includes(q) || a.telefon?.includes(q);
+        const matchSt = !st || a.holat === st;
+        const matchRg = !rg || a.viloyat === rg;
+        return matchQ && matchSt && matchRg;
+      });
+    }
+
+    function loadRoles() {
+      const select = document.getElementById('agentRol');
+      const current = select.value;
+      select.innerHTML = '<option value="">Tanlang...</option>';
+      const systemRoles = ['Administrator', 'Kuzatuvchi'];
+      const customRoles = (KA.rollar || []).filter(r => r.holat === 'Faol').map(r => r.nomi);
+      [...systemRoles, ...customRoles].forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r; opt.textContent = r;
+        select.appendChild(opt);
+      });
+      if (current) select.value = current;
+    }
+    loadRoles();
+
+    function renderTable() {
+      const filtered = getFiltered();
+      const start = (currentPage - 1) * PER_PAGE;
+      const page = filtered.slice(start, start + PER_PAGE);
+      document.getElementById('agentCount').textContent = `${filtered.length} ta agent`;
+      document.getElementById('prevBtn').disabled = currentPage === 1;
+      document.getElementById('nextBtn').disabled = start + PER_PAGE >= filtered.length;
+
+      const tbody = document.getElementById('agentBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">
+      <div class="empty-icon">👥</div>
+      <div class="empty-title">Agentlar topilmadi</div>
+      <div class="empty-desc">Hali hech qanday agent qo'shilmagan yoki qidiruvga mos agent yo'q.</div>
+      <button class="btn btn-primary" onclick="KA.openModal('agentModal')">+ Yangi agent qo'shish</button>
+    </div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = page.map((a, i) => {
+        const av = KA.initials(a.ism);
+        const bg = KA.color(a.ism);
+        const isBlocked = a.holat === 'Bloklangan';
+        const klub = KA.klublar.find(k => k.id === a.klubId);
+        return `
+      <tr>
+        <td class="td-num">${start + i + 1}</td>
+        <td><div class="table-avatar"><div class="avatar-circle" style="background:${bg}">${av}</div><span style="font-weight:600">${a.ism}</span></div></td>
+        <td>${klub?.nomi || '—'}</td>
+        <td><span style="font-size:12px;color:#64748b;">${a.rol || '—'}</span></td>
+        <td><span style="font-size:12px;font-weight:600;color:#2563eb;">@${a.username || '—'}</span></td>
+        <td>${a.telefon || '—'}</td>
+        <td>${KA.badge(a.holat || 'Faol')}</td>
+        <td><div class="table-actions">
+          <button class="action-btn edit" onclick="editAgent('${a.id}')" title="Tahrirlash">✏️</button>
+          <button class="action-btn ${isBlocked ? 'unblock' : 'block'}" onclick="toggleBlock('${a.id}')" title="${isBlocked ? 'Ochish' : 'Bloklash'}">${isBlocked ? '🔓' : '🔒'}</button>
+          <button class="action-btn delete" onclick="confirmDelete('${a.id}')" title="O'chirish">🗑️</button>
+        </div></td>
+      </tr>`;
+      }).join('');
+    }
+
+    function changePage(dir) { currentPage += dir; renderTable(); }
+
+    function saveAgent(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editAgentId').value;
+      const vId = document.getElementById('agentViloyat').value;
+      const tId = document.getElementById('agentTuman').value;
+      const vNomi = KA.viloyatlar.find(v => v.id === vId)?.nomi || '';
+      const tNomi = KA.tumanlar.find(t => t.id === tId)?.nomi || '';
+      const klubId = document.getElementById('agentKlub').value;
+      const existing = editId ? KA.agentlar.find(a => a.id === editId) : null;
+      const agent = {
+        id: editId || KA.uid(),
+        klubId: klubId,
+        ism: document.getElementById('agentIsm').value.trim(),
+        telefon: document.getElementById('agentTelefon').value.trim(),
+        username: document.getElementById('agentUsername').value.trim().toLowerCase(),
+        password: document.getElementById('agentParol').value,
+        rol: document.getElementById('agentRol').value,
+        jadval: document.getElementById('agentJadval').value,
+        viloyat: vNomi,
+        tuman: tNomi,
+        holat: document.getElementById('agentHolat').value,
+        sana: existing?.sana || KA.today()
+      };
+      let agentlar = KA.agentlar;
+      if (editId) {
+        agentlar = agentlar.map(a => a.id === editId ? { ...a, ...agent } : a);
+        KA.toast('Agent yangilandi', 'success');
+      } else {
+        agentlar.push(agent);
+        KA.toast('Yangi agent qo\'shildi!', 'success');
+      }
+      KA.agentlar = agentlar;
+      KA.closeModal('agentModal');
+      renderTable();
+      document.getElementById('editAgentId').value = '';
+      document.querySelector('form').reset();
+    }
+
+    function editAgent(id) {
+      const a = KA.agentlar.find(a => a.id === id);
+      if (!a) return;
+      document.getElementById('agentModalTitle').textContent = 'Agentni tahrirlash';
+      document.getElementById('editAgentId').value = a.id;
+      document.getElementById('agentIsm').value = a.ism || '';
+      document.getElementById('agentTelefon').value = a.telefon || '';
+      document.getElementById('agentKlub').value = a.klubId || '';
+      document.getElementById('agentRol').value = a.rol || '';
+      document.getElementById('agentUsername').value = a.username || '';
+      document.getElementById('agentParol').value = a.password || '';
+      document.getElementById('agentJadval').value = a.jadval || '';
+      document.getElementById('agentHolat').value = a.holat || 'Faol';
+      // Restore viloyat by matching saved name
+      const vil = KA.viloyatlar.find(v => v.nomi === a.viloyat);
+      document.getElementById('agentViloyat').value = vil?.id || '';
+      updateTumanSelect();
+      const tum = KA.tumanlar.find(t => t.nomi === a.tuman);
+      document.getElementById('agentTuman').value = tum?.id || '';
+      KA.openModal('agentModal');
+    }
+
+    function toggleBlock(id) {
+      const a = KA.agentlar.find(a => a.id === id);
+      if (!a) return;
+      blockTargetId = id;
+      const isBlocked = a.holat === 'Bloklangan';
+      document.getElementById('blockAgentTitle').textContent = isBlocked ? 'Agentni ochish' : 'Agentni bloklash';
+      document.getElementById('blockAgentMsg').textContent = isBlocked
+        ? 'Bu agentni tizimga qaytarishni tasdiqlaysizmi?'
+        : 'Bu agentni bloklashni tasdiqlaysizmi? Agent tizimga kira olmaydi.';
+      document.getElementById('confirmBlockBtn').textContent = isBlocked ? 'Ochish' : 'Bloklash';
+      document.getElementById('confirmBlockBtn').className = isBlocked ? 'btn btn-primary' : 'btn btn-danger';
+      KA.openModal('blockAgentModal');
+    }
+
+    document.getElementById('confirmBlockBtn').onclick = function () {
+      if (!blockTargetId) return;
+      KA.agentlar = KA.agentlar.map(a => {
+        if (a.id !== blockTargetId) return a;
+        const newHolat = a.holat === 'Bloklangan' ? 'Faol' : 'Bloklangan';
+        KA.toast(newHolat === 'Bloklangan' ? 'Agent bloklandi' : 'Agent ochildi', 'info');
+        return { ...a, holat: newHolat };
+      });
+      KA.closeModal('blockAgentModal');
+      blockTargetId = null;
+      renderTable();
+    };
+
+    function confirmDelete(id) { deleteTargetId = id; KA.openModal('deleteAgentModal'); }
+
+    document.getElementById('confirmDeleteAgent').onclick = function () {
+      KA.agentlar = KA.agentlar.filter(a => a.id !== deleteTargetId);
+      KA.toast('Agent o\'chirildi', 'warning');
+      KA.closeModal('deleteAgentModal');
+      deleteTargetId = null;
+      renderTable();
+    };
+
+    // Reset modal title on open
+    document.querySelector('[onclick="KA.openModal(\'agentModal\')"]')?.addEventListener('click', () => {
+      document.getElementById('agentModalTitle').textContent = "Yangi agent qo'shish";
+      document.getElementById('editAgentId').value = '';
+    });
+
+    populateFilters();
+    renderTable();
+
+    document.addEventListener('ka:ready', () => {
+      populateFilters();
+      renderTable();
+    });
+
+    // ═══ GLOBAL SEARCH & NOTIFICATIONS ═══
+    const searchInput = document.getElementById('globalSearchInput');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
+    searchInput.addEventListener('input', function () {
+      clearTimeout(searchTimeout);
+      const query = this.value.trim();
+      if (query.length < 2) { searchResults.style.display = 'none'; return; }
+      searchTimeout = setTimeout(() => {
+        const results = KA.globalSearch(query);
+        searchResults.innerHTML = !results || results.length === 0 ? '<div class="search-empty"><div style="font-size:20px;margin-bottom:8px;">🔍</div><div style="font-size:13px;color:#64748b;">Hech narsa topilmadi</div></div>' : results.map(r => `<a href="${r.link}" class="search-result-item"><div class="search-result-icon">${r.icon}</div><div class="search-result-content"><div class="search-result-title">${r.title}</div>${r.subtitle ? `<div class="search-result-subtitle">${r.subtitle}</div>` : ''}</div><div class="search-result-type">${r.type}</div></a>`).join('');
+        searchResults.style.display = 'block';
+      }, 300);
+    });
+    document.addEventListener('click', (e) => { if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.style.display = 'none'; });
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const notificationBadge = document.getElementById('notificationBadge');
+    function renderNotifications() {
+      const notifications = KA.notifications;
+      const unreadCount = KA.getUnreadCount();
+      if (unreadCount > 0) { notificationBadge.textContent = unreadCount > 99 ? '99+' : unreadCount; notificationBadge.style.display = 'flex'; } else { notificationBadge.style.display = 'none'; }
+      if (!notifications || notifications.length === 0) { notificationsDropdown.innerHTML = '<div class="notifications-header"><span class="notifications-title">Bildirishnomalar</span></div><div class="notifications-empty"><div style="font-size:32px;margin-bottom:12px;">🔔</div></div>'; return; }
+      const notifTypeIcons = { info: '💡', success: '✅', warning: '⚠️', error: '❌' };
+      notificationsDropdown.innerHTML = `<div class="notifications-header"><span class="notifications-title">Bildirishnomalar</span>${unreadCount > 0 ? '<button class="notifications-mark-all" onclick="markAllAsRead()">Barchasini o\'qilgan qilish</button>' : ''}</div><div class="notifications-list">${notifications.map(n => `<div class="notification-item ${!n.read ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.link || ''}')"><div class="notification-icon">${notifTypeIcons[n.type] || '💡'}</div><div class="notification-content"><div class="notification-title">${n.title}</div><div class="notification-message">${n.message}</div><div class="notification-time">${KA.timeAgo(n.timestamp)}</div></div>${!n.read ? '<div class="notification-unread-dot"></div>' : ''}</div>`).join('')}</div><div class="notifications-footer"><button class="notifications-clear" onclick="clearAllNotifications()">Barchasini o'chirish</button></div>`;
+    }
+    notificationBtn.addEventListener('click', (e) => { e.stopPropagation(); const isVisible = notificationsDropdown.style.display === 'block'; notificationsDropdown.style.display = isVisible ? 'none' : 'block'; if (!isVisible) renderNotifications(); });
+    document.addEventListener('click', (e) => { if (!notificationBtn.contains(e.target) && !notificationsDropdown.contains(e.target)) notificationsDropdown.style.display = 'none'; });
+    function handleNotificationClick(id, link) { KA.markAsRead(id); renderNotifications(); if (link && link !== 'null' && link !== '') window.location.href = link; }
+    function markAllAsRead() { KA.markAllAsRead(); renderNotifications(); KA.toast('Barcha bildirishnomalar o\'qilgan deb belgilandi', 'success'); }
+    function clearAllNotifications() { if (confirm('Barcha bildirishnomalarni o\'chirmoqchimisiz?')) { KA.clearNotifications(); renderNotifications(); KA.toast('Barcha bildirishnomalar o\'chirildi', 'warning'); } }
+    renderNotifications();
+
+    function toggleParol() {
+      const input = document.getElementById('agentParol');
+      const eyeOpen = document.getElementById('eyeOpen');
+      const eyeClosed = document.getElementById('eyeClosed');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.style.display = 'none';
+        eyeClosed.style.display = 'block';
+      } else {
+        input.type = 'password';
+        eyeOpen.style.display = 'block';
+        eyeClosed.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+
+</html>

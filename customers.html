@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mijozlar - Kivo Club</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="customers.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">💪</div>
+                    <div class="logo-text">
+                        <h1>Kivo Club</h1>
+                        <p>Admin paneli</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item" onclick="window.location.href='index.html'">
+                    <span class="nav-item-icon">📊</span>
+                    <span>Boshqaruv paneli</span>
+                </div>
+                <div class="nav-item active">
+                    <span class="nav-item-icon">👥</span>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='plans.html'">
+                    <span class="nav-item-icon">💰</span>
+                    <span>Xizmatlar va Tariflar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='savdo.html'">
+                    <span class="nav-item-icon">🍹</span>
+                    <span>Savdo (Bar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='inventory.html'">
+                    <span class="nav-item-icon">📦</span>
+                    <span>Ombor (Mahsulotlar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='moliya.html'">
+                    <span class="nav-item-icon">📈</span>
+                    <span>Moliya</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='sozlamalar.html'">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span>Sozlamalar</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                        <div>
+                            <h1>Mijozlar Ro'yxati</h1>
+                            <p>Barcha ro'yxatdan o'tgan mijozlarni boshqarish</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="timer-badge">
+                        <span class="timer-icon">🕐</span>
+                        <span id="timer">00:00:00</span>
+                    </div>
+                    <button class="notification-btn">🔔<span class="notification-badge"
+                            style="display:none">0</span></button>
+                    <button class="btn-primary" onclick="openCustomerModal()">
+                        <span>👤</span> Yangi mijoz qo'shish
+                    </button>
+                </div>
+            </header>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="customers-empty-state">
+                <div class="empty-state-icon">
+                    <div class="icon-circle">
+                        <div class="icon-users">👥</div>
+                    </div>
+                    <div class="icon-badge">
+                        <span>➕</span>
+                    </div>
+                </div>
+                <h3>Mijozlar ro'yxati bo'sh</h3>
+                <p>Hozircha klubingizda ro'yxatga olingan mijozlar yo'q.</p>
+                <p>Birinchi mijozni qo'shish uchun quyidagi tugmani bosing.</p>
+                <button class="btn-primary-large" onclick="openCustomerModal()">
+                    <span class="btn-icon">👤</span>
+                    Yangi mijoz qo'shish
+                </button>
+            </div>
+
+            <!-- Customers List -->
+            <div id="customersContainer" class="customers-container" style="display: none;">
+                <!-- Search and Filters -->
+                <div class="customers-toolbar">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Ism yoki telefon raqami bo'yicha qidiruv..."
+                            oninput="filterCustomers()">
+                    </div>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">Barchasi</button>
+                        <button class="filter-tab" data-filter="active" onclick="setFilter('active')">Faol</button>
+                        <button class="filter-tab" data-filter="expired" onclick="setFilter('expired')">Faol
+                            emas</button>
+                        <button class="filter-tab" data-filter="frozen"
+                            onclick="setFilter('frozen')">Qarzdorlar</button>
+                    </div>
+                </div>
+
+                <!-- Customers Table -->
+                <div class="customers-table-container">
+                    <table class="customers-table">
+                        <thead>
+                            <tr>
+                                <th>MIJOZ</th>
+                                <th>TELEFON RAQAMI</th>
+                                <th>ABONEMENT TURI</th>
+                                <th>HOLAT</th>
+                                <th>OXIRGI TASHRIF</th>
+                                <th>AMALLAR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody">
+                            <!-- Customers will be rendered here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <span class="pagination-info" id="paginationInfo">Jami 0 ta mijozdan ko'rsatilmoqda</span>
+                    <div class="pagination-controls" id="paginationControls"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Add/Edit Customer Modal -->
+        <div id="customerModal" class="modal">
+            <div class="modal-overlay" onclick="closeCustomerModal()"></div>
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <div>
+                        <h2>Yangi mijoz: Tarif va muddatni tanlash</h2>
+                        <p>Mijoz ma'lumotlarini to'ldiring va mos tarifni tanlang</p>
+                    </div>
+                    <button class="modal-close" onclick="closeCustomerModal()">✕</button>
+                </div>
+
+                <form id="customerForm" class="modal-body">
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step active" id="stepIndicator1">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Ma'lumotlar va Tarif</div>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" id="stepIndicator2">
+                            <div class="step-number">2</div>
+                            <div class="step-label">To'lov</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Two-column layout (info + plan/duration) -->
+                    <div id="step1" class="form-step active">
+                        <div class="step1-layout">
+                            <!-- Left: Personal Info -->
+                            <div class="step1-left">
+                                <h3>👤 Shaxsiy ma'lumotlar</h3>
+
+                                <div class="photo-upload-section">
+                                    <div class="photo-preview" id="photoPreview">
+                                        <span class="camera-icon">📷</span>
+                                        <p>Rasm yuklash</p>
+                                    </div>
+                                    <div class="photo-btns">
+                                        <button type="button" class="photo-btn" onclick="triggerPhotoUpload()">📁
+                                            Fayldan yuklash</button>
+                                        <button type="button" class="photo-btn" onclick="openCameraModal()">📸 Kamera
+                                            orqali</button>
+                                    </div>
+                                    <input type="file" id="photoInput" accept="image/*" style="display:none"
+                                        onchange="handlePhotoUpload(event)">
+                                </div>
+
+                                <!-- Camera Modal -->
+                                <div id="cameraModal"
+                                    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:10000; flex-direction:column; align-items:center; justify-content:center; gap:16px;">
+                                    <video id="cameraStream" autoplay playsinline
+                                        style="width:100%; max-width:480px; border-radius:12px; background:#000;"></video>
+                                    <canvas id="cameraCanvas" style="display:none;"></canvas>
+                                    <div style="display:flex; gap:12px;">
+                                        <button type="button" onclick="captureFromCamera()"
+                                            style="padding:12px 28px; background:linear-gradient(135deg,#00ff88,#00cc66); color:#000; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer;">📸
+                                            Suratga olish</button>
+                                        <button type="button" onclick="closeCameraModal()"
+                                            style="padding:12px 28px; background:#222; color:#fff; border:1px solid #333; border-radius:10px; font-size:15px; cursor:pointer;">✕
+                                            Bekor qilish</button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom:14px">
+                                    <label>ISM VA FAMILIYA</label>
+                                    <input type="text" id="firstName" placeholder="Masalan: Jasur Karimov" required>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom:14px">
+                                    <label>TELEFON RAQAMI</label>
+                                    <input type="tel" id="phone" placeholder="99-123-45-67" maxlength="12" oninput="formatPhoneNumber(this)" required>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom:14px">
+                                    <label>EMAIL MANZILI (IXTIYORIY)</label>
+                                    <input type="email" id="email" placeholder="example@mail.com">
+                                </div>
+
+                                <div class="form-row" style="margin-bottom:14px">
+                                    <div class="form-group">
+                                        <label>JINSI</label>
+                                        <select id="gender">
+                                            <option value="male">Erkak</option>
+                                            <option value="female">Ayol</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>TUG'ILGAN SANA</label>
+                                        <input type="date" id="birthDate">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>ADMIN UCHUN ESLATMA</label>
+                                    <input type="text" id="adminNotes" placeholder="Faqat xodimlar uchun ko'rinadi">
+                                </div>
+                            </div>
+
+                            <!-- Right: Plan + Duration -->
+                            <div class="step1-right">
+                                <h3>💳 Xizmat turini tanlang</h3>
+                                <div id="planSelectionGrid" class="plan-selection-grid"></div>
+
+                                <h3 style="margin-top:20px">📅 Muddatni tanlang</h3>
+                                <div class="subscription-options" id="subscriptionOptions">
+                                    <p class="no-plan-msg">Avval xizmat turini tanlang</p>
+                                </div>
+
+                                <div class="date-range-display" id="subscriptionDates"
+                                    style="margin-top:14px; display:none">
+                                    <span class="date-icon">📅</span>
+                                    <div>
+                                        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:2px">
+                                            XIZMAT MUDDATI</div>
+                                        <span id="dateRangeText" style="font-weight:600">—</span>
+                                    </div>
+                                </div>
+
+                                <div class="total-preview" id="totalPreview"
+                                    style="display:none; justify-content:space-between; align-items:center;">
+                                    <div style="display:flex; flex-direction:column; align-items:flex-start">
+                                        <span style="color:var(--color-text-secondary);font-size:13px">UMUMIY
+                                            TO'LOV</span>
+                                    </div>
+                                    <div style="display:flex; flex-direction:column; align-items:flex-end">
+                                        <span id="totalPreviewOld"
+                                            style="font-size:14px; text-decoration:line-through; opacity:0.6; margin-bottom:2px; color:var(--color-text-secondary)"></span>
+                                        <span id="totalPreviewAmount"
+                                            style="font-size:22px;font-weight:800;color:var(--color-primary)">0
+                                            UZS</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Payment -->
+                    <div id="step2" class="form-step">
+                        <div class="payment-layout">
+                            <!-- Left: Summary -->
+                            <div class="summary-card">
+                                <h4>BUYURTMA TAFSILOTI</h4>
+                                <div class="summary-row">
+                                    <span>Paket</span>
+                                    <span id="summaryPlan" style="font-weight:600">—</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Boshlanish</span>
+                                    <span id="summaryStart">—</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Tugash</span>
+                                    <span id="summaryEnd">—</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Narxi:</span>
+                                    <span id="summaryPrice">—</span>
+                                </div>
+                                <div class="summary-row" style="align-items:center">
+                                    <span>Chegirma:</span>
+                                    <div
+                                        style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+                                        <input type="number" id="customDiscountPct" min="0" max="100" step="1"
+                                            placeholder="0" oninput="applyCustomDiscount()"
+                                            style="width:55px;background:var(--color-bg-tertiary);border:1px solid var(--color-border);
+                                                   border-radius:6px;padding:4px 6px;color:#fff;font-size:13px;font-weight:600;text-align:center">
+                                        <span style="font-size:12px;color:var(--color-text-secondary)">%</span>
+                                        <span id="summaryDiscount" style="color:var(--color-error)">0 UZS</span>
+                                    </div>
+                                </div>
+                                <div class="summary-total">
+                                    <span>Jami to'lov:</span>
+                                    <span id="summaryTotal" style="color:var(--color-primary)">—</span>
+                                </div>
+                            </div>
+
+                            <!-- Right: Payment method -->
+                            <div class="payment-right">
+                                <h4
+                                    style="margin-bottom:16px;font-size:13px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px">
+                                    TO'LOV USULI TANLANG</h4>
+                                <div class="payment-methods">
+                                    <div class="payment-method active" data-method="cash">
+                                        <span class="payment-icon">💵</span>
+                                        <span style="font-weight:600">Naqd</span>
+                                        <span class="payment-desc">Qabuxonada</span>
+                                    </div>
+                                    <div class="payment-method" data-method="card">
+                                        <span class="payment-icon">💳</span>
+                                        <span style="font-weight:600">Uzcard/Humo</span>
+                                        <span class="payment-desc">Terminal orqali</span>
+                                    </div>
+                                    <div class="payment-method" data-method="click">
+                                        <span class="payment-icon">📱</span>
+                                        <span style="font-weight:600">Click/Payme</span>
+                                        <span class="payment-desc">Onlayn to'lov</span>
+                                    </div>
+                                </div>
+
+                                <label class="checkbox-label" style="margin-top:16px">
+                                    <input type="checkbox" id="printReceipt" checked>
+                                    <span>To'lov chekini chiqarish</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary" id="prevStepBtn" onclick="prevStep()"
+                            style="display:none">
+                            ‹ Orqaga qaytish
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="closeCustomerModal()">
+                            Bekor qilish
+                        </button>
+                        <button type="button" class="btn-primary" id="nextStepBtn" onclick="nextStep()">
+                            To'lovga o'tish 💳
+                        </button>
+                        <button type="submit" class="btn-primary" id="submitBtn" style="display:none">
+                            👤 Mijozni saqlash
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script src="app.js"></script>
+        <script src="customers.js"></script>
+    </div>
+</body>
+
+</html>

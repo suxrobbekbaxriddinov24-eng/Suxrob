@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tariflar — Kivo Admin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar" id="sidebarEl"></aside>
+    <div class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="dashboard.html" class="bc-item">Bosh sahifa</a>
+          <span class="bc-sep">›</span>
+          <span class="bc-item active">Tariflarni boshqarish</span>
+        </div>
+        <div class="topbar-search"><svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor"
+            stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg><input type="text" placeholder="Qidirish..." id="globalSearchInput" autocomplete="off" />
+          <div class="search-results" id="searchResults" style="display:none;"></div></div>
+        <div class="topbar-actions"><button class="topbar-btn" id="notificationBtn" style="position:relative;"><svg width="16" height="16" fill="none"
+              stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg><span class="notification-badge" id="notificationBadge" style="display:none;"></span>
+            <div class="notifications-dropdown" id="notificationsDropdown" style="display:none;"></div></button></div>
+      </header>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tariflarni boshqarish</h1>
+            <p class="page-subtitle">Obuna rejalari va narxlarini sozlang</p>
+          </div>
+          <button class="btn btn-primary" onclick="openAddTarif()">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Yangi tarif yaratish
+          </button>
+        </div>
+
+        <!-- Tariff cards -->
+        <div class="tariff-grid" id="tarifGrid"></div>
+
+        <!-- Tariff table -->
+        <div class="card" style="margin-top:24px">
+          <div class="card-header">
+            <span class="card-title">Barcha tariflar</span>
+            <span id="tarifCount" style="font-size:12px;color:#64748b"></span>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Tarif nomi</th>
+                  <th>Narx</th>
+                  <th>Muddat</th>
+                  <th>Xususiyatlar</th>
+                  <th>Holat</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="tarifBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Tarif Modal -->
+  <div class="modal-overlay" id="tarifModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">🏷️</div><span id="tarifModalTitle">Yangi tarif yaratish</span>
+        </div>
+        <button class="modal-close" onclick="KA.closeModal('tarifModal')">×</button>
+      </div>
+      <form onsubmit="saveTarif(event)">
+        <div class="modal-body">
+          <input type="hidden" id="editTarifId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Tarif nomi *</label>
+              <input type="text" class="form-input" id="tarifNomi" placeholder="masalan: Premium" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Holat</label>
+              <select class="form-select" id="tarifHolat">
+                <option>Faol</option>
+                <option>Nofaol</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Narx (so'm) *</label>
+              <input type="text" class="form-input" id="tarifNarx" placeholder="299 000" oninput="KA.formatNumberInput(this)" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Muddat (kun) *</label>
+              <input type="number" class="form-input" id="tarifMuddat" placeholder="30" min="1" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Xususiyatlar</label>
+            <div
+              style="display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid #e2e8f0;border-radius:8px;padding:12px">
+              <label class="checkbox-item"><input type="checkbox" name="xus" value="CRM tizimi" /><span>CRM
+                  tizimi</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="xus"
+                  value="Hisobotlar" /><span>Hisobotlar</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="xus"
+                  value="Analitika" /><span>Analitika</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="xus" value="API kirish" /><span>API
+                  kirish</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="xus" value="Mobil ilova" /><span>Mobil
+                  ilova</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="xus"
+                  value="Marketing" /><span>Marketing</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="xus"
+                  value="Qo'llab-quvvatlash" /><span>Qo'llab-quvvatlash</span></label>
+              <label class="checkbox-item"><input type="checkbox" name="xus"
+                  value="Cheksiz foydalanuvchilar" /><span>Cheksiz foydalanuvchilar</span></label>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSelectAll()" style="margin-top:8px;">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span id="selectAllText">Barchasini tanlash</span>
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="KA.closeModal('tarifModal')">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-overlay" id="deleteTarifModal">
+    <div class="modal" style="max-width:360px">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">⚠️</div>O'chirishni tasdiqlang
+        </div><button class="modal-close" onclick="KA.closeModal('deleteTarifModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:#475569;font-size:14px">Bu tarifni o'chirishni tasdiqlaysizmi?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="KA.closeModal('deleteTarifModal')">Bekor qilish</button>
+        <button class="btn btn-danger" id="confirmTarifDelete">O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="app.js"></script>
+  <script>
+    KA.requireAuth();
+    let deleteTargetId = null;
+
+    const COLORS_MAP = { 'Sinov': '#10b981', 'Standart': '#2563eb', 'Premium': '#7c3aed', 'VIP': '#f59e0b' };
+
+    function renderGrid() {
+      const tariflar = KA.tariflar;
+      if (!tariflar.length) {
+        document.getElementById('tarifGrid').innerHTML = `
+      <div style="grid-column:1/-1">
+        <div class="empty-state">
+          <div class="empty-icon">🏷️</div>
+          <div class="empty-title">Tariflar topilmadi</div>
+          <div class="empty-desc">Hali hech qanday tarif yaratilmagan</div>
+          <button class="btn btn-primary" onclick="openAddTarif()">+ Yangi tarif yaratish</button>
+        </div>
+      </div>`;
+        return;
+      }
+      document.getElementById('tarifGrid').innerHTML = tariflar.map((t, i) => {
+        const col = COLORS_MAP[t.nomi] || '#2563eb';
+        const popular = t.nomi === 'Premium' || i === 1;
+        return `
+      <div class="tariff-card ${popular ? 'popular' : ''}">
+        ${popular ? '<div class="popular-badge">MASHHUR</div>' : ''}
+        <div class="tariff-name" style="color:${col}">${t.nomi}</div>
+        <div class="tariff-price" style="color:${col}">${t.narx === 0 ? 'Bepul' : KA.num(t.narx) + ' <span style="color:#64748b;font-size:13px">so\'m/oy</span>'}</div>
+        <div class="tariff-duration">⏱ ${t.muddat} kun</div>
+        <ul class="tariff-features">
+          ${(t.xususiyatlar || []).map(x => `<li>${x}</li>`).join('')}
+        </ul>
+        <div class="tariff-actions">
+          <button class="btn btn-secondary btn-sm" style="flex:1" onclick="editTarif('${t.id}')">✏️ Tahrirlash</button>
+          <button class="btn btn-ghost btn-sm" onclick="confirmDeleteTarif('${t.id}')">🗑️</button>
+        </div>
+      </div>`;
+      }).join('');
+    }
+
+    function renderTable() {
+      const tariflar = KA.tariflar;
+      document.getElementById('tarifCount').textContent = `${tariflar.length} ta tarif`;
+      document.getElementById('tarifBody').innerHTML = tariflar.length
+        ? tariflar.map((t, i) => `
+        <tr>
+          <td class="td-num">${i + 1}</td>
+          <td style="font-weight:600">${t.nomi}</td>
+          <td style="font-weight:600;color:#2563eb">${t.narx === 0 ? 'Bepul' : KA.num(t.narx) + " so'm"}</td>
+          <td>${t.muddat} kun</td>
+          <td><div style="display:flex;flex-wrap:wrap;gap:4px">${(t.xususiyatlar || []).map(x => `<span class="badge badge-info" style="font-size:10px;padding:1px 6px">${x}</span>`).join('')}</div></td>
+          <td>${KA.badge(t.holat || 'Faol')}</td>
+          <td><div class="table-actions">
+            <button class="action-btn edit" onclick="editTarif('${t.id}')">✏️</button>
+            <button class="action-btn delete" onclick="confirmDeleteTarif('${t.id}')">🗑️</button>
+          </div></td>
+        </tr>`).join('')
+        : `<tr><td colspan="7" style="text-align:center;padding:24px;color:#94a3b8">Tariflar yo'q</td></tr>`;
+    }
+
+    function toggleSelectAll() {
+      const checkboxes = document.querySelectorAll('input[name="xus"]');
+      const allChecked = [...checkboxes].every(cb => cb.checked);
+      const btnText = document.getElementById('selectAllText');
+
+      if (allChecked) {
+        // Uncheck all
+        checkboxes.forEach(cb => cb.checked = false);
+        btnText.textContent = 'Barchasini tanlash';
+      } else {
+        // Check all
+        checkboxes.forEach(cb => cb.checked = true);
+        btnText.textContent = 'Barchasini bekor qilish';
+      }
+    }
+
+    function openAddTarif() {
+      document.getElementById('tarifModalTitle').textContent = "Yangi tarif yaratish";
+      document.getElementById('editTarifId').value = '';
+      document.getElementById('tarifNomi').value = '';
+      document.getElementById('tarifNarx').value = '';
+      document.getElementById('tarifMuddat').value = '';
+      document.getElementById('tarifHolat').value = 'Faol';
+      document.querySelectorAll('input[name="xus"]').forEach(cb => cb.checked = false);
+      document.getElementById('selectAllText').textContent = 'Barchasini tanlash';
+      KA.openModal('tarifModal');
+    }
+
+    function editTarif(id) {
+      const t = KA.tariflar.find(t => t.id === id);
+      if (!t) return;
+      document.getElementById('tarifModalTitle').textContent = 'Tarifni tahrirlash';
+      document.getElementById('editTarifId').value = t.id;
+      document.getElementById('tarifNomi').value = t.nomi;
+      document.getElementById('tarifNarx').value = KA.num(t.narx); // Format with spaces
+      document.getElementById('tarifMuddat').value = t.muddat;
+      document.getElementById('tarifHolat').value = t.holat || 'Faol';
+
+      const checkboxes = document.querySelectorAll('input[name="xus"]');
+      checkboxes.forEach(cb => {
+        cb.checked = (t.xususiyatlar || []).includes(cb.value);
+      });
+
+      // Update select all button text
+      const allChecked = [...checkboxes].every(cb => cb.checked);
+      document.getElementById('selectAllText').textContent = allChecked ? 'Barchasini bekor qilish' : 'Barchasini tanlash';
+
+      KA.openModal('tarifModal');
+    }
+
+    function saveTarif(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editTarifId').value;
+      const xususiyatlar = [...document.querySelectorAll('input[name="xus"]:checked')].map(cb => cb.value);
+      const tarif = {
+        id: editId || KA.uid(),
+        nomi: document.getElementById('tarifNomi').value.trim(),
+        narx: KA.getNumberValue(document.getElementById('tarifNarx')),
+        muddat: Number(document.getElementById('tarifMuddat').value),
+        holat: document.getElementById('tarifHolat').value,
+        xususiyatlar
+      };
+      let tariflar = KA.tariflar;
+      if (editId) {
+        tariflar = tariflar.map(t => t.id === editId ? tarif : t);
+        KA.toast('Tarif yangilandi', 'success');
+      } else {
+        tariflar.push(tarif);
+        KA.toast('Yangi tarif qo\'shildi!', 'success');
+      }
+      KA.tariflar = tariflar;
+      KA.closeModal('tarifModal');
+      renderGrid();
+      renderTable();
+    }
+
+    function confirmDeleteTarif(id) {
+      deleteTargetId = id;
+      KA.openModal('deleteTarifModal');
+    }
+
+    document.getElementById('confirmTarifDelete').onclick = function () {
+      KA.tariflar = KA.tariflar.filter(t => t.id !== deleteTargetId);
+      KA.toast('Tarif o\'chirildi', 'warning');
+      KA.closeModal('deleteTarifModal');
+      deleteTargetId = null;
+      renderGrid();
+      renderTable();
+    };
+
+    renderGrid();
+    renderTable();
+
+    document.addEventListener('ka:ready', () => {
+      renderGrid();
+      renderTable();
+    });
+
+    // ═══ GLOBAL SEARCH & NOTIFICATIONS ═══
+    const searchInput = document.getElementById('globalSearchInput');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
+    searchInput.addEventListener('input', function () {
+      clearTimeout(searchTimeout);
+      const query = this.value.trim();
+      if (query.length < 2) { searchResults.style.display = 'none'; return; }
+      searchTimeout = setTimeout(() => {
+        const results = KA.globalSearch(query);
+        searchResults.innerHTML = !results || results.length === 0 ? '<div class="search-empty"><div style="font-size:20px;margin-bottom:8px;">🔍</div><div style="font-size:13px;color:#64748b;">Hech narsa topilmadi</div></div>' : results.map(r => `<a href="${r.link}" class="search-result-item"><div class="search-result-icon">${r.icon}</div><div class="search-result-content"><div class="search-result-title">${r.title}</div>${r.subtitle ? `<div class="search-result-subtitle">${r.subtitle}</div>` : ''}</div><div class="search-result-type">${r.type}</div></a>`).join('');
+        searchResults.style.display = 'block';
+      }, 300);
+    });
+    document.addEventListener('click', (e) => { if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.style.display = 'none'; });
+
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const notificationBadge = document.getElementById('notificationBadge');
+    function renderNotifications() {
+      const notifications = KA.notifications;
+      const unreadCount = KA.getUnreadCount();
+      if (unreadCount > 0) { notificationBadge.textContent = unreadCount > 99 ? '99+' : unreadCount; notificationBadge.style.display = 'flex'; } else { notificationBadge.style.display = 'none'; }
+      if (!notifications || notifications.length === 0) { notificationsDropdown.innerHTML = '<div class="notifications-header"><span class="notifications-title">Bildirishnomalar</span></div><div class="notifications-empty"><div style="font-size:32px;margin-bottom:12px;">🔔</div><div style="font-size:14px;font-weight:600;color:#475569;margin-bottom:4px;">Bildirishnomalar yo\'q</div></div>'; return; }
+      const notifTypeIcons = { info: '💡', success: '✅', warning: '⚠️', error: '❌' };
+      notificationsDropdown.innerHTML = `<div class="notifications-header"><span class="notifications-title">Bildirishnomalar</span>${unreadCount > 0 ? '<button class="notifications-mark-all" onclick="markAllAsRead()">Barchasini o\'qilgan qilish</button>' : ''}</div><div class="notifications-list">${notifications.map(n => `<div class="notification-item ${!n.read ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.link || ''}')"><div class="notification-icon">${notifTypeIcons[n.type] || '💡'}</div><div class="notification-content"><div class="notification-title">${n.title}</div><div class="notification-message">${n.message}</div><div class="notification-time">${KA.timeAgo(n.timestamp)}</div></div>${!n.read ? '<div class="notification-unread-dot"></div>' : ''}</div>`).join('')}</div><div class="notifications-footer"><button class="notifications-clear" onclick="clearAllNotifications()">Barchasini o'chirish</button></div>`;
+    }
+    notificationBtn.addEventListener('click', (e) => { e.stopPropagation(); const isVisible = notificationsDropdown.style.display === 'block'; notificationsDropdown.style.display = isVisible ? 'none' : 'block'; if (!isVisible) renderNotifications(); });
+    document.addEventListener('click', (e) => { if (!notificationBtn.contains(e.target) && !notificationsDropdown.contains(e.target)) notificationsDropdown.style.display = 'none'; });
+    function handleNotificationClick(id, link) { KA.markAsRead(id); renderNotifications(); if (link && link !== 'null' && link !== '') window.location.href = link; }
+    function markAllAsRead() { KA.markAllAsRead(); renderNotifications(); KA.toast('Barcha bildirishnomalar o\'qilgan deb belgilandi', 'success'); }
+    function clearAllNotifications() { if (confirm('Barcha bildirishnomalarni o\'chirmoqchimisiz?')) { KA.clearNotifications(); renderNotifications(); KA.toast('Barcha bildirishnomalar o\'chirildi', 'warning'); } }
+    renderNotifications();
+  </script>
+</body>
+
+</html>

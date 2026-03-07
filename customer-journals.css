@@ -1,0 +1,511 @@
+/* ==========================================
+   CUSTOMER JOURNALS PAGE - STYLES
+   ========================================== */
+
+/* ==========================================
+   CONTENT AREA
+   ========================================== */
+
+.journals-content {
+    padding: 24px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ==========================================
+   BACK BUTTON IN HEADER
+   ========================================== */
+
+.back-btn {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   CUSTOMER MINI CARD
+   ========================================== */
+
+.customer-mini-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 20px 24px;
+}
+
+.mini-card-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: var(--color-bg-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-glow-primary);
+}
+
+.mini-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.mini-card-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin-bottom: 4px;
+}
+
+.mini-card-meta {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.meta-dot {
+    color: var(--color-text-tertiary);
+}
+
+.mini-card-status {
+    padding: 6px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.status-active {
+    background: rgba(0, 255, 136, 0.15);
+    color: var(--color-success);
+    border: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+.status-expired {
+    background: rgba(255, 92, 92, 0.15);
+    color: var(--color-error);
+    border: 1px solid rgba(255, 92, 92, 0.3);
+}
+
+.status-frozen {
+    background: rgba(74, 158, 255, 0.15);
+    color: var(--color-info);
+    border: 1px solid rgba(74, 158, 255, 0.3);
+}
+
+.status-unknown {
+    background: rgba(160, 160, 160, 0.15);
+    color: var(--color-text-secondary);
+    border: 1px solid rgba(160, 160, 160, 0.2);
+}
+
+/* ==========================================
+   STATS ROW
+   ========================================== */
+
+.journals-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.stat-box {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stat-box-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-box-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+    line-height: 1.1;
+}
+
+.stat-box-value--green {
+    color: var(--color-success);
+}
+
+.stat-box-value--orange {
+    color: var(--color-accent-orange);
+}
+
+.stat-box-value--muted {
+    font-size: 18px;
+    color: var(--color-text-secondary);
+}
+
+/* ==========================================
+   FILTER TABS
+   ========================================== */
+
+.journal-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.journal-tab {
+    padding: 10px 20px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.journal-tab:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+    border-color: var(--color-border-light);
+}
+
+.journal-tab.active {
+    background: var(--color-primary);
+    color: var(--color-bg-primary);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 12px var(--color-primary-glow);
+}
+
+/* ==========================================
+   ACTIVITY TABLE
+   ========================================== */
+
+.activity-table-wrapper {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+}
+
+.activity-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.activity-table thead {
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.activity-table th {
+    text-align: left;
+    padding: 14px 20px;
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.activity-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.activity-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.activity-table tbody tr {
+    transition: background var(--transition-fast);
+}
+
+.activity-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* Date cell */
+.td-date {
+    white-space: nowrap;
+}
+
+.date-main {
+    font-weight: 600;
+    color: var(--color-text-primary);
+    font-size: 13px;
+}
+
+.date-time {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin-top: 2px;
+}
+
+/* Details cell */
+.td-details {
+    color: var(--color-text-secondary);
+    max-width: 280px;
+}
+
+/* Amount cell */
+.td-amount {
+    font-weight: 700;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.amount-value {
+    color: var(--color-primary);
+    font-size: 15px;
+}
+
+.amount-muted {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ==========================================
+   TYPE BADGES
+   ========================================== */
+
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.activity-icon {
+    font-size: 13px;
+    line-height: 1;
+}
+
+/* Kirish (check-in) — green */
+.type-badge--checkin {
+    background: rgba(0, 255, 136, 0.12);
+    color: var(--color-success);
+    border: 1px solid rgba(0, 255, 136, 0.25);
+}
+
+/* Payment — blue */
+.type-badge--payment {
+    background: rgba(74, 158, 255, 0.12);
+    color: var(--color-info);
+    border: 1px solid rgba(74, 158, 255, 0.25);
+}
+
+/* Bar — orange */
+.type-badge--bar {
+    background: rgba(255, 149, 0, 0.12);
+    color: var(--color-accent-orange);
+    border: 1px solid rgba(255, 149, 0, 0.25);
+}
+
+/* ==========================================
+   EMPTY STATE
+   ========================================== */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    gap: 12px;
+}
+
+.empty-state-icon {
+    font-size: 48px;
+    opacity: 0.4;
+}
+
+.empty-state-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+}
+
+.empty-state-desc {
+    font-size: 14px;
+    color: var(--color-text-tertiary);
+    text-align: center;
+    max-width: 320px;
+}
+
+/* ==========================================
+   SIDEBAR FOOTER (user profile)
+   ========================================== */
+
+.sidebar-footer {
+    padding: var(--spacing-lg);
+    border-top: 1px solid var(--color-border);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-bg-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.user-info h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.user-info p {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+}
+
+/* ==========================================
+   PRINT / PDF EXPORT
+   ========================================== */
+
+@media print {
+    .sidebar,
+    .back-btn,
+    .menu-toggle,
+    .journal-tabs,
+    header .btn-primary,
+    .timer-badge {
+        display: none !important;
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+    }
+
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .journals-content {
+        padding: 16px !important;
+    }
+
+    .customer-mini-card,
+    .stat-box,
+    .activity-table-wrapper {
+        border: 1px solid #ccc !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+
+    .activity-table th,
+    .activity-table td {
+        border-bottom: 1px solid #eee !important;
+        color: #000 !important;
+    }
+
+    .type-badge {
+        border: 1px solid #ccc !important;
+        color: #333 !important;
+        background: #f5f5f5 !important;
+    }
+
+    .stat-box-value,
+    .stat-box-value--green,
+    .stat-box-value--orange {
+        color: #000 !important;
+    }
+
+    .mini-card-avatar {
+        background: #333 !important;
+        color: #fff !important;
+        box-shadow: none !important;
+    }
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 1100px) {
+    .journals-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .journals-content {
+        padding: 16px;
+    }
+
+    .journals-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .customer-mini-card {
+        flex-wrap: wrap;
+    }
+
+    .activity-table th,
+    .activity-table td {
+        padding: 12px 14px;
+    }
+
+    .td-details {
+        max-width: 160px;
+    }
+}
+
+@media (max-width: 480px) {
+    .journals-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .journal-tabs {
+        gap: 6px;
+    }
+
+    .journal-tab {
+        padding: 8px 14px;
+        font-size: 12px;
+    }
+}

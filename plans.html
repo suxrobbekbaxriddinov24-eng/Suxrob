@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kivo Club - Xizmatlar va Tariflar">
+    <title>Kivo Club - Xizmatlar va Tariflar</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="plans.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">💪</div>
+                    <div class="logo-text">
+                        <h1>Kivo Club</h1>
+                        <p>Admin paneli</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item" onclick="window.location.href='index.html'">
+                    <span class="nav-item-icon">📊</span>
+                    <span>Boshqaruv paneli</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='customers.html'">
+                    <span class="nav-item-icon">👥</span>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="nav-item active">
+                    <span class="nav-item-icon">💰</span>
+                    <span>Xizmatlar va Tariflar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='savdo.html'">
+                    <span class="nav-item-icon">🍹</span>
+                    <span>Savdo (Bar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='inventory.html'">
+                    <span class="nav-item-icon">📦</span>
+                    <span>Ombor (Mahsulotlar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='moliya.html'">
+                    <span class="nav-item-icon">📈</span>
+                    <span>Moliya</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='sozlamalar.html'">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span>Sozlamalar</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">J</div>
+                    <div class="user-info">
+                        <h3>Jasur R.</h3>
+                        <p>Rahbar</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <header class="page-header">
+                <div class="header-title">
+                    <h2>Xizmatlar va Tariflar</h2>
+                    <p>Klubingiz taklif qiladigan barcha xizmat turlarini boshqaring.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="timer-display">
+                        <div class="timer-value" id="timer">00:00:00</div>
+                        <div class="timer-label">TOSHKENT VAQTI</div>
+                    </div>
+                    <button class="notification-btn">
+                        🔔
+                        <span class="notification-badge" style="display:none">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Plans Content -->
+            <div class="dashboard-content">
+                <!-- Empty State (shown when no plans exist) -->
+                <div id="emptyState" class="plans-empty-state">
+                    <div class="empty-state-icon">
+                        <div class="icon-circle">
+                            <div class="icon-box">📦</div>
+                        </div>
+                        <div class="icon-badge">
+                            <span>➕</span>
+                        </div>
+                    </div>
+                    <h3>Hozircha xizmatlar mavjud emas</h3>
+                    <p>Klubingiz uchun birinchi xizmat turini yarating (masalan: Trenajyor zali, Basseyn yoki Shaxsiy
+                        mashg'ulotlar). Bu mijozlarga abonement biriktirish imkonini beradi.</p>
+                    <button class="btn-primary-large" onclick="openPlanModal()">
+                        <span class="btn-icon">➕</span>
+                        Birinchi xizmatni qo'shish
+                    </button>
+
+                    <!-- Tip Section -->
+                    <div class="tip-section">
+                        <div class="tip-icon">💡</div>
+                        <div class="tip-content">
+                            <h4>Maslahat</h4>
+                            <p>Xizmatlarni yaratishda "Kun" yoki "Tashrif" asosida tariflar belgilashingiz mumkin.
+                                Masalan: 30 kunlik obuna cheksiz kelish uchun, yoki 12 tashriflik obuna ma'lum muddat
+                                ichida sariflash uchun.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plans Grid (shown when plans exist) -->
+                <div id="plansGrid" class="plans-grid" style="display: none;">
+                    <div class="plans-header">
+                        <h3>Barcha xizmatlar</h3>
+                        <button class="btn-primary" onclick="openPlanModal()">
+                            <span>➕</span>
+                            Yangi xizmat qo'shish
+                        </button>
+                    </div>
+                    <div id="plansList" class="plans-list">
+                        <!-- Plans will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Plan Creation Modal -->
+    <div id="planModal" class="modal">
+        <div class="modal-overlay" onclick="closePlanModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2>Tarif yaratish</h2>
+                    <p>Yangi xizmat turini tez va oson qo'shing</p>
+                </div>
+                <button class="modal-close" onclick="closePlanModal()">✕</button>
+            </div>
+
+            <form id="planForm" class="modal-body">
+                <!-- Service Name & Category -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Xizmat nomi</label>
+                        <input type="text" id="planName" placeholder="Masalan: Standart" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kategoriya yaratish</label>
+                        <input type="text" id="planCategory" placeholder="Masalan: Kunlik yoki Oylik">
+                    </div>
+                </div>
+
+                <!-- Service Type -->
+                <div class="form-group">
+                    <label>Xizmat turi</label>
+                    <div class="plan-type-selector">
+                        <div class="plan-type-option active" data-type="daily" onclick="selectPlanType('daily')">
+                            <div class="type-icon">📅</div>
+                            <div class="type-label">Kunlik (Muddatli)</div>
+                            <div class="type-check">✓</div>
+                        </div>
+                        <div class="plan-type-option" data-type="visits" onclick="selectPlanType('visits')">
+                            <div class="type-icon">🎫</div>
+                            <div class="type-label">Darslar soni (Tashrifli)</div>
+                            <div class="type-check">✓</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Duration & Price -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label id="durationLabel">Amal qilish muddati (Kun/Dars)</label>
+                        <input type="number" id="planDuration" placeholder="30" min="1" required>
+                        <span class="input-suffix" id="durationSuffix">soni</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Narxi</label>
+                        <input type="number" id="planPrice" placeholder="25 000" min="0" required>
+                        <span class="input-suffix">so'm</span>
+                    </div>
+                </div>
+
+                <!-- Time Schedule Toggle -->
+                <div class="form-group">
+                    <div class="toggle-group">
+                        <div class="toggle-info">
+                            <div class="toggle-icon">🕐</div>
+                            <div class="toggle-label">
+                                <strong>Vaqt bo'yicha (soat)</strong>
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="timeSchedule" onchange="toggleTimeSchedule()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Time Schedule Fields -->
+                <div id="timeScheduleFields" class="time-schedule-fields" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Boshlanish vaqti</label>
+                            <input type="time" id="startTime" value="06:00">
+                        </div>
+                        <div class="form-group">
+                            <label>Tugash vaqti</label>
+                            <input type="time" id="endTime" value="24:00">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amenities -->
+                <div class="form-group">
+                    <label>Xizmat ichiga nimalar kiradi</label>
+                    <div class="amenities-container">
+                        <div class="amenity-tag" data-amenity="Dush">
+                            Dush
+                            <button type="button" class="amenity-remove" onclick="removeAmenity(this)">✕</button>
+                        </div>
+                        <div class="amenity-tag" data-amenity="Trenajorlar">
+                            Trenajorlar
+                            <button type="button" class="amenity-remove" onclick="removeAmenity(this)">✕</button>
+                        </div>
+                        <div class="amenity-tag" data-amenity="WiFi">
+                            WiFi
+                            <button type="button" class="amenity-remove" onclick="removeAmenity(this)">✕</button>
+                        </div>
+                        <input type="text" id="amenityInput" class="amenity-input" placeholder="Xususiyat yozish..."
+                            onkeypress="handleAmenityInput(event)">
+                        <button type="button" class="amenity-add" onclick="addAmenity()">➕</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closePlanModal()">Bekor qilish</button>
+                <button type="submit" form="planForm" class="btn-primary" onclick="savePlan(event)">
+                    <span>💾</span>
+                    Saqlash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="plans.js"></script>
+</body>
+
+</html>

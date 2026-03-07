@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mijoz Profili - Kivo Club</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="customer-detail.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">🏋️</div>
+                <div class="logo-text">
+                    <div class="logo-title">Kivo Club</div>
+                    <div class="logo-subtitle">Admin paneli</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item" onclick="window.location.href='index.html'">
+                    <span class="nav-item-icon">📊</span>
+                    <span>Boshqaruv paneli</span>
+                </div>
+                <div class="nav-item active" onclick="window.location.href='customers.html'">
+                    <span class="nav-item-icon">👥</span>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='plans.html'">
+                    <span class="nav-item-icon">💰</span>
+                    <span>Xizmatlar va Tariflar</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='savdo.html'">
+                    <span class="nav-item-icon">🍹</span>
+                    <span>Savdo (Bar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='inventory.html'">
+                    <span class="nav-item-icon">📦</span>
+                    <span>Ombor (Mahsulotlar)</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='moliya.html'">
+                    <span class="nav-item-icon">📈</span>
+                    <span>Moliya</span>
+                </div>
+                <div class="nav-item" onclick="window.location.href='sozlamalar.html'">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span>Sozlamalar</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">J</div>
+                    <div class="user-info">
+                        <h3>Jasur R.</h3>
+                        <p>Rahbar</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <button class="back-btn" onclick="window.location.href='customers.html'">← Mijozlarga
+                        qaytish</button>
+                    <div>
+                        <h1 id="headerCustomerName">Mijoz Profili</h1>
+                        <p id="headerCustomerSub">Mijoz ma'lumotlarini ko'rish va boshqarish</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="timer-badge">
+                        <span class="timer-icon">🕐</span>
+                        <span id="timer">00:00:00</span>
+                    </div>
+                    <button class="notification-btn">🔔<span class="notification-badge"
+                            style="display:none">0</span></button>
+                </div>
+            </header>
+
+            <!-- Error State (hidden by default) -->
+            <div id="errorState" class="error-state" style="display:none;">
+                <div class="error-icon">⚠️</div>
+                <h2>Mijoz topilmadi</h2>
+                <p>Ushbu ID bo'yicha mijoz mavjud emas yoki o'chirilgan.</p>
+                <button class="btn-primary" onclick="window.location.href='customers.html'">
+                    ← Mijozlar ro'yxatiga qaytish
+                </button>
+            </div>
+
+            <!-- Customer Detail Content -->
+            <div id="customerContent" class="page-body" style="display:none;">
+                <div class="detail-layout">
+
+                    <!-- LEFT COLUMN -->
+                    <div class="customer-left-card">
+
+                        <!-- Photo -->
+                        <div class="customer-photo-wrap">
+                            <div class="customer-photo" id="customerPhotoWrap">
+                                <span class="photo-placeholder" id="photoPlaceholder">👤</span>
+                                <img id="customerPhoto" src="" alt="Mijoz rasmi" style="display:none;">
+                            </div>
+                        </div>
+
+                        <!-- Name & Badges -->
+                        <div class="customer-name-section">
+                            <h1 id="customerName">—</h1>
+                            <div class="badge-row">
+                                <span class="id-badge" id="customerIdBadge">#000000</span>
+                                <span class="status-badge" id="statusBadge">Faol</span>
+                            </div>
+                        </div>
+
+                        <!-- Info rows -->
+                        <div class="info-rows">
+                            <div class="info-row">
+                                <span class="info-label">📞 Telefon</span>
+                                <span class="info-value" id="customerPhone">—</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">🎂 Tug'ilgan sana</span>
+                                <span class="info-value" id="customerBirthDate">—</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">⚧ Jinsi</span>
+                                <span class="info-value" id="customerGender">—</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">📧 Email</span>
+                                <span class="info-value" id="customerEmail">—</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">📅 A'zolik boshlanishi</span>
+                                <span class="info-value" id="customerJoined">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Subscription Card -->
+                        <div class="subscription-card">
+                            <div class="sub-card-title">ABONEMENT</div>
+                            <div class="sub-plan-name" id="subPlanName">—</div>
+                            <div class="sub-dates">
+                                <span id="subStart">—</span>
+                                <span class="sub-arrow">→</span>
+                                <span id="subEnd">—</span>
+                            </div>
+                            <div class="days-remaining" id="daysRemaining">
+                                <span class="days-number" id="daysNumber">—</span>
+                                <span class="days-label">kun qoldi</span>
+                            </div>
+                        </div>
+
+                        <!-- Locker Button -->
+                        <button class="locker-btn-main" onclick="openLockerModal()">
+                            <span class="locker-icon">🔒</span>
+                            <span>Shkaf: <strong id="lockerDisplay">Tayinlanmagan</strong></span>
+                            <span class="locker-edit">✏️</span>
+                        </button>
+
+                        <!-- Admin Notes -->
+                        <div class="admin-notes-section">
+                            <div class="notes-label">Admin eslatmalari</div>
+                            <div class="notes-text" id="adminNotes">Eslatmalar yo'q</div>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT COLUMN -->
+                    <div class="customer-right-col">
+
+                        <!-- Action Grid -->
+                        <div class="action-grid">
+                            <button class="action-card" onclick="openRenewModal()">
+                                <span class="action-icon">🔄</span>
+                                <span class="action-label">Yangilash</span>
+                            </button>
+                            <button class="action-card" onclick="checkIn()">
+                                <span class="action-icon">📥</span>
+                                <span class="action-label">Tashrif</span>
+                            </button>
+                            <button class="action-card" onclick="openIDModal()">
+                                <span class="action-icon">🆔</span>
+                                <span class="action-label">ID Karta</span>
+                            </button>
+                            <button class="action-card" onclick="openJournals()">
+                                <span class="action-icon">📋</span>
+                                <span class="action-label">Jurnallar</span>
+                            </button>
+                            <button class="action-card" onclick="openEditModal()">
+                                <span class="action-icon">✏️</span>
+                                <span class="action-label">Tahrirlash</span>
+                            </button>
+                        </div>
+
+                        <!-- Stats Row -->
+                        <div class="stats-row">
+                            <div class="stat-box">
+                                <div class="stat-val" id="statVisits">0</div>
+                                <div class="stat-lbl">Jami tashriflar</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-val" id="statDays">—</div>
+                                <div class="stat-lbl">Kun qoldi</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-val" id="statPaid">0</div>
+                                <div class="stat-lbl">To'langan (so'm)</div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="activity-recent">
+                            <div class="activity-header">
+                                <h2>Oxirgi faoliyat</h2>
+                                <button class="view-all-btn" onclick="openJournals()">Barchasini ko'rish →</button>
+                            </div>
+                            <table class="activity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sana</th>
+                                        <th>Turi</th>
+                                        <th>Summa</th>
+                                        <th>Holat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activityTableBody">
+                                    <tr class="empty-row">
+                                        <td colspan="4">Faoliyat tarixi yuklanmoqda...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ============================================================
+         MODAL 1: RENEWAL
+    ============================================================ -->
+        <div id="renewModal" class="modal">
+            <div class="modal-overlay" onclick="closeRenewModal()"></div>
+            <div class="modal-content modal-medium">
+                <div class="modal-header">
+                    <div>
+                        <h2>Abonementni yangilash</h2>
+                        <p id="renewCustomerName">—</p>
+                    </div>
+                    <button class="modal-close" onclick="closeRenewModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Current info -->
+                    <div class="current-sub-info">
+                        <div class="info-row">
+                            <span class="info-label">Joriy tarif</span>
+                            <span class="info-value" id="renewCurrentPlan">—</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Qolgan vaqt</span>
+                            <span class="info-value green" id="renewDaysLeft">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Duration -->
+                    <div class="form-group">
+                        <label>MUDDAT</label>
+                        <div class="duration-group" style="display: flex; gap: 8px; align-items: center;">
+                            <input type="number" id="renewDuration" value="1" min="1" style="flex: 1;"
+                                oninput="calculateRenewalAmount()">
+                            <select id="renewDurationUnit" class="form-select" style="width: 80px; margin: 0;"
+                                onchange="calculateRenewalAmount()">
+                                <option value="month">oy</option>
+                                <option value="day">kun</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Plan selection -->
+                    <div class="form-group">
+                        <label>TARIF</label>
+                        <select id="renewPlanSelect" class="form-select" onchange="calculateRenewalAmount()">
+                            <option value="">Tarif tanlang...</option>
+                        </select>
+                    </div>
+
+                    <!-- Payment method -->
+                    <div class="form-group">
+                        <label>TO'LOV USULI</label>
+                        <div class="payment-methods">
+                            <div class="pay-method active" data-method="cash" onclick="selectPayMethod(this)">
+                                <span>💵</span><span>Naqd</span>
+                            </div>
+                            <div class="pay-method" data-method="uzcard" onclick="selectPayMethod(this)">
+                                <span>💳</span><span>Uzcard</span>
+                            </div>
+                            <div class="pay-method" data-method="humo" onclick="selectPayMethod(this)">
+                                <span>💳</span><span>Humo</span>
+                            </div>
+                            <div class="pay-method" data-method="click" onclick="selectPayMethod(this)">
+                                <span>📱</span><span>Click</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="payment-summary">
+                        <span class="summary-label">TO'LOV SUMMASI</span>
+                        <span class="summary-amount"><span id="renewAmount">0</span> so'm</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeRenewModal()">Bekor qilish</button>
+                    <button class="btn-primary" onclick="confirmRenewal()">Yangilashni tasdiqlash</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+         MODAL 2: EDIT
+    ============================================================ -->
+        <div id="editModal" class="modal">
+            <div class="modal-overlay" onclick="closeEditModal()"></div>
+            <div class="modal-content modal-medium">
+                <div class="modal-header">
+                    <div>
+                        <h2>Mijozni tahrirlash</h2>
+                        <p id="editModalSubtitle">—</p>
+                    </div>
+                    <button class="modal-close" onclick="closeEditModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ISM</label>
+                            <input type="text" id="editFirstName" placeholder="Ism">
+                        </div>
+                        <div class="form-group">
+                            <label>FAMILIYA</label>
+                            <input type="text" id="editFamilyName" placeholder="Familiya">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>TELEFON</label>
+                            <input type="tel" id="editPhone" placeholder="99-123-45-67" maxlength="12" oninput="formatPhoneNumber(this)">
+                        </div>
+                        <div class="form-group">
+                            <label>EMAIL</label>
+                            <input type="email" id="editEmail" placeholder="example@mail.com">
+                        </div>
+                        <div class="form-group">
+                            <label>TUG'ILGAN SANA</label>
+                            <input type="date" id="editBirthDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>JINSI</label>
+                        <select id="editGender">
+                            <option value="male">Erkak</option>
+                            <option value="female">Ayol</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ADMIN ESLATMALARI</label>
+                        <textarea id="editAdminNotes" rows="4"
+                            placeholder="Faqat xodimlar uchun ko'rinadi..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-danger" onclick="deleteCustomer()">O'chirish</button>
+                    <button class="btn-secondary" onclick="closeEditModal()">Bekor qilish</button>
+                    <button class="btn-primary" onclick="saveEdits()">Saqlash</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+         MODAL 3: ID CARD
+    ============================================================ -->
+        <div id="idCardModal" class="modal">
+            <div class="modal-overlay" onclick="closeIDModal()"></div>
+            <div class="modal-content modal-medium">
+                <div class="modal-header">
+                    <div>
+                        <h2>ID Karta</h2>
+                        <p>Raqamli a'zolik kartasi</p>
+                    </div>
+                    <button class="modal-close" onclick="closeIDModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <!-- ID Card Preview -->
+                    <div class="id-card-preview">
+                        <div class="id-card">
+                            <div class="id-card-top">
+                                <span class="id-gym-logo">🏋️</span>
+                                <span class="id-gym-name">KIVO CLUB</span>
+                                <span class="id-card-label">A'ZOLIK KARTASI</span>
+                            </div>
+                            <div class="id-card-mid">
+                                <div class="id-card-avatar">👤</div>
+                                <div class="id-card-info">
+                                    <div class="id-card-name" id="idCardName">—</div>
+                                    <div class="id-card-num" id="idCardNum">ID: #000000</div>
+                                    <div class="id-card-plan" id="idCardPlan">—</div>
+                                    <div class="id-card-expiry" id="idCardExpiry">Amal qilish: —</div>
+                                </div>
+                                <div class="id-card-qr">
+                                    <img id="idCardQrImg" src="" alt="QR"
+                                        style="width:100%; height:100%; border-radius:8px; display:none;">
+                                    <span id="idCardQrPlaceholder">📱</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="id-card-note">ID karta vizual ko'rinishi</div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="id-card-actions">
+                        <button class="id-action-btn" onclick="downloadIDCard()">
+                            <span>📥</span>
+                            <div>
+                                <div class="id-action-title">PDF yuklab olish</div>
+                                <div class="id-action-sub">CHOP ETISH UCHUN</div>
+                            </div>
+                            <span class="id-action-arrow">›</span>
+                        </button>
+                        <button class="id-action-btn" onclick="sendToEmail()">
+                            <span>📧</span>
+                            <div>
+                                <div class="id-action-title">Emailga yuborish</div>
+                                <div class="id-action-sub">ELEKTRON POCHTA ORQALI</div>
+                            </div>
+                            <span class="id-action-arrow">›</span>
+                        </button>
+                        <button class="id-action-btn" onclick="sendToTelegram()">
+                            <span>📱</span>
+                            <div>
+                                <div class="id-action-title">Telegram yuborish</div>
+                                <div class="id-action-sub">BOT ORQALI</div>
+                            </div>
+                            <span class="id-action-arrow">›</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeIDModal()">Yopish</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================
+         MODAL 4: LOCKER
+    ============================================================ -->
+        <div id="lockerModal" class="modal">
+            <div class="modal-overlay" onclick="closeLockerModal()"></div>
+            <div class="modal-content modal-medium">
+                <div class="modal-header">
+                    <div>
+                        <h2>Shkaf tanlash</h2>
+                        <p>Mijozga shkaf raqamini belgilang</p>
+                    </div>
+                    <button class="modal-close" onclick="closeLockerModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="locker-legend">
+                        <span class="locker-legend-item"><span class="ll-dot current"></span> Joriy</span>
+                        <span class="locker-legend-item"><span class="ll-dot selected"></span> Tanlangan</span>
+                        <span class="locker-legend-item"><span class="ll-dot taken"></span> Band</span>
+                        <span class="locker-legend-item"><span class="ll-dot free"></span> Bo'sh</span>
+                    </div>
+                    <div class="locker-grid" id="lockerGrid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeLockerModal()">Bekor qilish</button>
+                    <button class="btn-secondary" style="color:var(--color-error); border-color:var(--color-error);"
+                        onclick="clearLocker()">Shkafsiz</button>
+                    <button class="btn-primary" onclick="confirmLocker()">Saqlash</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Print-only ID card -->
+        <div id="printIDCard" class="print-only">
+            <div class="id-card-print">
+                <div class="id-card-print-header">
+                    <span>🏋️ KIVO CLUB</span>
+                    <span>A'ZOLIK KARTASI</span>
+                </div>
+                <div class="id-card-print-body"
+                    style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div class="id-card-print-name" id="printName">—</div>
+                        <div class="id-card-print-id" id="printId">ID: —</div>
+                        <div class="id-card-print-plan" id="printPlan">—</div>
+                        <div class="id-card-print-expiry" id="printExpiry">Amal qilish muddati: —</div>
+                    </div>
+                    <div class="id-card-print-qr-container" style="flex-shrink:0;">
+                        <img id="printQrImg" src="" alt="QR"
+                            style="width:80px; height:80px; background:white; padding:4px; border-radius:8px; display:none;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="app.js"></script>
+        <script src="customer-detail.js"></script>
+    </div>
+</body>
+
+</html>
