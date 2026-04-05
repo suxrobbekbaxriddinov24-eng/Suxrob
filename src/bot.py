@@ -5,9 +5,10 @@ Telegram bot for barbershop booking and management
 """
 
 import os
+import re
 import logging
 from datetime import datetime, timedelta
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton, WebAppInfo
 from telegram.ext import (
     Application, CommandHandler, MessageHandler, CallbackQueryHandler,
     ConversationHandler, filters, ContextTypes
@@ -34,15 +35,22 @@ ADMIN_SCHEDULE_DAY, ADMIN_SCHEDULE_TIME = range(5, 7)
 
 def get_main_keyboard(is_admin: bool = False):
     """Get main menu keyboard."""
-    keyboard = [
+    webapp_url = os.getenv("WEBAPP_URL", "").strip()
+
+    keyboard = []
+
+    if webapp_url:
+        keyboard.append([KeyboardButton("🌐 Online band qilish", web_app=WebAppInfo(url=webapp_url))])
+
+    keyboard += [
         [msg.BTN_BOOK, msg.BTN_MY_BOOKINGS],
         [msg.BTN_CASHBACK, msg.BTN_LOCATION],
         [msg.BTN_CONTACT, msg.BTN_HELP]
     ]
-    
+
     if is_admin:
         keyboard.append(["👨‍💼 Admin panel"])
-    
+
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
 
@@ -138,14 +146,18 @@ async def register_phone(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handle phone input during registration."""
     user = update.effective_user
     name = context.user_data.get('name', user.first_name)
-    
+
     # Get phone from contact or text
     if update.message.contact:
         phone = update.message.contact.phone_number
     elif update.message.text == '/skip':
         phone = None
     else:
-        phone = update.message.text
+        raw = update.message.text.strip()
+        if not re.match(r'^\+?[\d\s\-]{7,15}$', raw):
+            await update.message.reply_text("❌ Noto'g'ri telefon raqam. Qaytadan kiriting yoki /skip yuboring.")
+            return REGISTER_PHONE
+        phone = raw
     
     result = db.register_client(user.id, name, phone)
     
@@ -217,7 +229,11 @@ async def book_time_callback(update: Update, context: ContextTypes.DEFAULT_TYPE)
     
     time = query.data.replace("time_", "")
     date = context.user_data.get('booking_date')
-    
+
+    if not date:
+        await query.edit_message_text(msg.BOOKING_SELECT_DATE, reply_markup=get_date_keyboard(), parse_mode='Markdown')
+        return
+
     user = update.effective_user
     client = db.get_client(user.id)
     
@@ -575,20 +591,16 @@ async def send_reminders(context: ContextTypes.DEFAULT_TYPE):
             logger.error(f"Failed to send 30m reminder: {e}")
 
 
-def main():
-    """Run the bot."""
-    # Get token from environment
+def build_app():
+    """Build and return the configured Application (without starting polling)."""
     token = os.getenv("BARBERSHOP_BOT_TOKEN")
-    
+
     if not token:
         logger.error("BARBERSHOP_BOT_TOKEN not set!")
-        print("❌ BARBERSHOP_BOT_TOKEN environment variable not set")
-        print("Set it in .env file or export it")
-        return
-    
-    # Create application
+        raise RuntimeError("BARBERSHOP_BOT_TOKEN environment variable not set")
+
     app = Application.builder().token(token).build()
-    
+
     # Registration conversation
     register_conv = ConversationHandler(
         entry_points=[CommandHandler("start", start)],
@@ -601,7 +613,7 @@ def main():
         },
         fallbacks=[CommandHandler("start", start)]
     )
-    
+
     # Cancel conversation
     cancel_conv = ConversationHandler(
         entry_points=[CommandHandler("cancel", cancel)],
@@ -610,7 +622,7 @@ def main():
         },
         fallbacks=[]
     )
-    
+
     # Add handlers
     app.add_handler(register_conv)
     app.add_handler(cancel_conv)
@@ -620,17 +632,19 @@ def main():
     app.add_handler(CallbackQueryHandler(book_date_callback, pattern="^date_|^back$"))
     app.add_handler(CallbackQueryHandler(book_time_callback, pattern="^time_|^back_to_date$"))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-    
-    # Add location handler for admin
     app.add_handler(MessageHandler(filters.LOCATION, admin_set_location))
-    
-    # Add reminder job (check every minute)
+
+    # Reminder job (check every minute)
     app.job_queue.run_repeating(send_reminders, interval=60, first=10)
-    
-    # Run
+
+    return app
+
+
+def main():
+    """Run the bot standalone."""
     logger.info("Bot starting...")
-    print("💈 Sartaroshxona Bot ishga tushdi!")
-    app.run_polling()
+    print("Sartaroshxona Bot ishga tushdi!")
+    build_app().run_polling()
 
 
 if __name__ == "__main__":

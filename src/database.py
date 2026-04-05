@@ -10,6 +10,8 @@ from typing import Optional, List, Dict, Any
 
 DB_PATH = Path(__file__).parent.parent / "data" / "barbershop.db"
 
+_admin_cache: Optional[set] = None
+
 
 def get_connection():
     """Get database connection."""
@@ -74,9 +76,20 @@ def init_database():
             status TEXT DEFAULT 'active',  -- active, completed, cancelled
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             reminder_sent INTEGER DEFAULT 0,
+            reminder_1h_sent INTEGER DEFAULT 0,
+            reminder_30m_sent INTEGER DEFAULT 0,
             FOREIGN KEY (client_id) REFERENCES clients(id)
         )
     """)
+    # Migration: add columns if they don't exist yet (for existing DBs)
+    try:
+        cursor.execute("ALTER TABLE bookings ADD COLUMN reminder_1h_sent INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cursor.execute("ALTER TABLE bookings ADD COLUMN reminder_30m_sent INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
     
     # Financial records (Moliyaviy yozuvlar)
     cursor.execute("""
@@ -110,6 +123,13 @@ def init_database():
         )
     """)
     
+    # Unique index prevents double-booking the same slot (fixes race condition)
+    cursor.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_active_booking_slot
+        ON bookings(booking_date, booking_time)
+        WHERE status = 'active'
+    """)
+
     conn.commit()
     conn.close()
 
@@ -164,15 +184,17 @@ def get_all_clients() -> List[Dict[str, Any]]:
 
 def add_admin(telegram_id: int, name: str) -> bool:
     """Add an admin."""
+    global _admin_cache
     conn = get_connection()
     cursor = conn.cursor()
-    
+
     try:
         cursor.execute(
             "INSERT INTO admins (telegram_id, name) VALUES (?, ?)",
             (telegram_id, name)
         )
         conn.commit()
+        _admin_cache = None  # invalidate cache
         return True
     except sqlite3.IntegrityError:
         return False
@@ -181,15 +203,15 @@ def add_admin(telegram_id: int, name: str) -> bool:
 
 
 def is_admin(telegram_id: int) -> bool:
-    """Check if user is admin."""
-    conn = get_connection()
-    cursor = conn.cursor()
-    
-    cursor.execute("SELECT id FROM admins WHERE telegram_id = ?", (telegram_id,))
-    result = cursor.fetchone() is not None
-    conn.close()
-    
-    return result
+    """Check if user is admin (cached)."""
+    global _admin_cache
+    if _admin_cache is None:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT telegram_id FROM admins")
+        _admin_cache = {row["telegram_id"] for row in cursor.fetchall()}
+        conn.close()
+    return telegram_id in _admin_cache
 
 
 # ===== SCHEDULE FUNCTIONS =====
@@ -274,27 +296,30 @@ def create_booking(client_id: int, date: str, time: str, service: str = "Soch ol
     """Create a new booking."""
     conn = get_connection()
     cursor = conn.cursor()
-    
-    # Check if slot is available
-    cursor.execute(
-        "SELECT id FROM bookings WHERE booking_date = ? AND booking_time = ? AND status = 'active'",
-        (date, time)
-    )
-    if cursor.fetchone():
-        conn.close()
+
+    try:
+        cursor.execute("BEGIN EXCLUSIVE")
+        cursor.execute(
+            "SELECT id FROM bookings WHERE booking_date = ? AND booking_time = ? AND status = 'active'",
+            (date, time)
+        )
+        if cursor.fetchone():
+            conn.rollback()
+            return {"success": False, "message": "Bu vaqt band qilingan"}
+
+        cursor.execute(
+            """INSERT INTO bookings (client_id, booking_date, booking_time, service, price)
+               VALUES (?, ?, ?, ?, ?)""",
+            (client_id, date, time, service, price)
+        )
+        booking_id = cursor.lastrowid
+        conn.commit()
+        return {"success": True, "booking_id": booking_id, "message": "Band qilindi! ✅"}
+    except sqlite3.IntegrityError:
+        conn.rollback()
         return {"success": False, "message": "Bu vaqt band qilingan"}
-    
-    # Create booking
-    cursor.execute(
-        """INSERT INTO bookings (client_id, booking_date, booking_time, service, price) 
-           VALUES (?, ?, ?, ?, ?)""",
-        (client_id, date, time, service, price)
-    )
-    booking_id = cursor.lastrowid
-    conn.commit()
-    conn.close()
-    
-    return {"success": True, "booking_id": booking_id, "message": "Band qilindi! ✅"}
+    finally:
+        conn.close()
 
 
 def get_client_bookings(client_id: int, active_only: bool = True) -> List[Dict[str, Any]]:
@@ -389,8 +414,8 @@ def get_pending_reminders_1h() -> List[Dict[str, Any]]:
         """SELECT b.*, c.telegram_id, c.name as client_name, c.language
            FROM bookings b
            JOIN clients c ON b.client_id = c.id
-           WHERE b.status = 'active' 
-           AND b.reminder_sent = 0
+           WHERE b.status = 'active'
+           AND b.reminder_1h_sent = 0
            AND b.booking_date = date('now')
            AND time(b.booking_time) BETWEEN time('now', '+55 minutes') AND time('now', '+65 minutes')"""
     )
@@ -406,13 +431,13 @@ def get_pending_reminders_30m() -> List[Dict[str, Any]]:
     conn = get_connection()
     cursor = conn.cursor()
     
-    # Get bookings in 25-35 minutes that have had 1h reminder but not 30m
+    # Get bookings in 25-35 minutes that haven't had 30m reminder (independent of 1h)
     cursor.execute(
         """SELECT b.*, c.telegram_id, c.name as client_name, c.language
            FROM bookings b
            JOIN clients c ON b.client_id = c.id
-           WHERE b.status = 'active' 
-           AND b.reminder_sent = 1
+           WHERE b.status = 'active'
+           AND b.reminder_30m_sent = 0
            AND b.booking_date = date('now')
            AND time(b.booking_time) BETWEEN time('now', '+25 minutes') AND time('now', '+35 minutes')"""
     )
@@ -427,9 +452,12 @@ def mark_reminder_sent(booking_id: int, reminder_type: int = 1):
     """Mark reminder as sent. reminder_type: 1 = 1h, 2 = 30m"""
     conn = get_connection()
     cursor = conn.cursor()
-    
-    cursor.execute("UPDATE bookings SET reminder_sent = ? WHERE id = ?", (reminder_type, booking_id))
-    
+
+    if reminder_type == 1:
+        cursor.execute("UPDATE bookings SET reminder_1h_sent = 1 WHERE id = ?", (booking_id,))
+    elif reminder_type == 2:
+        cursor.execute("UPDATE bookings SET reminder_30m_sent = 1 WHERE id = ?", (booking_id,))
+
     conn.commit()
     conn.close()
 
